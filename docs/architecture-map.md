@@ -1,6 +1,6 @@
 # Mapa de arquitectura de BandaBase
 
-**Última actualización documental del mapa:** 2026-12-28. El inventario base de módulos se levantó inicialmente sobre PR #136 (2026-11-03), con evoluciones integradas hasta PR #162 (2026-11-17). HEAD de `main` verificado como base del trabajo actual: `63079bc5230d0a061f00e78fa069274f57851653`. Este mapa explica los acoplamientos conocidos; no reemplaza revisar el código y `index.html` del SHA de trabajo. Los archivos de migración nuevos deben coincidir por prefijo con las versiones aplicadas en Supabase.
+**Última actualización documental del mapa:** 2026-12-28. El inventario base de módulos se levantó inicialmente sobre PR #136 (2026-11-03), con evoluciones integradas hasta PR #163 (2026-12-28). HEAD de `main` verificado: `d33173808819307e1fc5570688719e759851b496`. Este mapa explica los acoplamientos conocidos; no reemplaza revisar el código y `index.html` del SHA de trabajo. Los archivos de migración nuevos deben coincidir por prefijo con las versiones aplicadas en Supabase.
 
 ## 1. Arquitectura a alto nivel
 
