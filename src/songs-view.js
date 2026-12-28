@@ -69,6 +69,21 @@ function renderSongCards(
             : "";
 
 
+        const intensityValue = Number(song.intensity);
+        const hasIntensity =
+          song.intensity !== null &&
+          song.intensity !== undefined &&
+          Number.isInteger(intensityValue) &&
+          intensityValue >= 1 &&
+          intensityValue <= 5;
+        const colorIntensityMarkup =
+          song.color || hasIntensity
+            ? `<span class="song-card-color-intensity" aria-label="Color e intensidad">
+                ${song.color ? `<span class="song-card-color-dot" style="background:${escapeHtml(song.color)};" aria-hidden="true"></span>` : ""}
+                ${hasIntensity ? `<span class="song-card-intensity-number" title="Intensidad ${intensityValue}">${intensityValue}</span>` : ""}
+              </span>`
+            : "";
+
         const inRepertoire =
           typeof getSongListCount === "function"
             ? getSongListCount(song.id) > 0
@@ -146,8 +161,11 @@ function renderSongCards(
             data-context-delete-id="${escapeHtml(song.id)}"
           >
 
-            <div class="song-title">
-              ${escapeHtml(song.name)}
+            <div class="song-card-heading">
+              <div class="song-title">
+                ${escapeHtml(song.name)}
+              </div>
+              ${colorIntensityMarkup}
             </div>
 
             <div class="song-artist">

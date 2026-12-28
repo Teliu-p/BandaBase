@@ -1,15 +1,23 @@
 # BandaBase — handoff operativo vigente
 
-**Corte:** 2026-11-17 (Argentina).  
+**Corte:** 2026-12-28 (Argentina).  
 **Repositorio:** [Teliu-p/BandaBase](https://github.com/Teliu-p/BandaBase)  
 **Rama integrada:** `main`  
-**HEAD de `main` inspeccionado para este corte (antes de la PR documental #162):** `85a8a33042e0731dc1fc8eff0d85372090e021c2` — [commit](https://github.com/Teliu-p/BandaBase/commit/85a8a33042e0731dc1fc8eff0d85372090e021c2), 2026-11-12 20:48:43 UTC.  
+**HEAD de `main` verificado como base de esta implementación:** `63079bc5230d0a061f00e78fa069274f57851653` — [commit](https://github.com/Teliu-p/BandaBase/commit/63079bc5230d0a061f00e78fa069274f57851653).  
+**Rama de trabajo:** `feat/song-search-volume-intensity-bpm-20261228` (cambios en revisión; no se consideran integrados ni desplegados hasta completar PR, CI y merge).  
 **Aplicación:** https://teliu-p.github.io/BandaBase/  
 **Supabase project ref:** `evuwcikuxptrgzdzejov`.
 
 > Este archivo es un handoff breve, no una fuente independiente de verdad. En cada sesión se debe comprobar el SHA de main y actualizar esta fotografía cuando cambie el estado. La inspección de este documento no sustituye consultar GitHub ni Supabase.
 
-## 1. Estado integrado reciente
+## 1. Estado operativo al 2026-12-28
+
+- Migración Supabase `20261228233424_add_song_intensity_and_fix_fractional_bpm` aplicada y confirmada en el historial remoto. Corrige los casts de `bpm` y `original_bpm` en `save_song_with_singers` a `numeric(5,2)`; agrega `songs.intensity` opcional (`smallint`, 1–5) y sus permisos por columna para `authenticated`. No modifica canciones existentes ni políticas RLS.
+- Evidencia de causa raíz: log PostgreSQL de producción del 2026-12-28 con `invalid input syntax for type integer: "71.03"`, originado en `save_song_with_singers`; la tabla ya tenía ambos BPM como `numeric(5,2)`.
+- La interfaz de búsqueda, filtros sticky, formulario de creación cerrado, intensidad en UI y volumen independiente por pista está en `feat/song-search-volume-intensity-bpm-20261228`; pendiente de CI, revisión y merge antes del despliegue.
+- Validación física pendiente: comprobar volumen de pistas durante reproducción individual y grupal, especialmente en Android, además de la prueba funcional con integrantes y navegador real.
+
+## 2. Estado integrado reciente
 
 | Cambio | Estado integrado | Evidencia / nota |
 |---|---|---|

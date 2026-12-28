@@ -128,6 +128,11 @@ async function openSong(
   ).value =
     song.bpm ?? "";
 
+  document.getElementById(
+    "detailIntensity"
+  ).value =
+    song.intensity ?? "";
+
 
   document.getElementById(
     "detailDuration"
@@ -254,6 +259,7 @@ document.getElementById(
       duration,
       meter,
       color,
+      intensity,
       listStatus,
       activeStatus,
       singers,
@@ -306,6 +312,8 @@ document.getElementById(
       meter,
 
       color,
+
+      intensity,
 
       status:
         listStatus,

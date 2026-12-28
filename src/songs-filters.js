@@ -224,6 +224,9 @@ function populateSongFilters(
 
 function getSongFilterValues() {
   return {
+    search:
+      document.getElementById("songSearchInput")?.value || "",
+
     color:
       getMultiFilterValues("filterColor"),
 
@@ -274,12 +277,42 @@ function filterSongs(
     artist,
     singer,
     listStatus,
-    activeStatus
+    activeStatus,
+    search
   } =
     filters;
 
+  const normalizeSearchText = value =>
+    normalizeText(
+      String(value ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+    );
+  const searchTerm = normalizeSearchText(String(search || "").trim());
+  const searchTokens = searchTerm.split(/\s+/).filter(Boolean);
+
   return songs.filter(
     song => {
+
+      if (searchTokens.length) {
+        const singersText = getSongSingers(song)
+          .map(item => item.singer || "")
+          .join(" ");
+        const searchableText = [
+          song.name,
+          song.artist,
+          song.singer,
+          normalizeSongGenres(song.genre).join(" "),
+          singersText,
+          song.bpm,
+          song.meter,
+          song.intensity
+        ].filter(value => value !== null && value !== undefined).join(" ");
+        const normalizedSongText = normalizeSearchText(searchableText);
+        if (!searchTokens.every(token => normalizedSongText.includes(token))) {
+          return false;
+        }
+      }
 
       if (
         color.length &&

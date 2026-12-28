@@ -14,6 +14,45 @@ let materialAudioMarkerSelectionVersion = 0;
 let materialAudioSeekEnginePool = new Map();
 let materialAudioPlaybackRates = new Map();
 const MATERIAL_AUDIO_SPEED_PRESETS = Object.freeze([25, 50, 75, 100, 125, 150, 175, 200]);
+
+const MATERIAL_AUDIO_VOLUME_STORAGE_PREFIX = "bandabase.materialAudioVolumes.v1";
+
+function getMaterialAudioVolumeStorageKey() {
+  return MATERIAL_AUDIO_VOLUME_STORAGE_PREFIX + ":" +
+    String(currentUser?.id || "anonymous");
+}
+
+function getSavedMaterialAudioVolume(attachmentId) {
+  if (!attachmentId) return 100;
+
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(getMaterialAudioVolumeStorageKey()) || "{}"
+    );
+    const value = saved[String(attachmentId)];
+    return typeof value === "number" && Number.isFinite(value)
+      ? Math.max(0, Math.min(100, Math.round(value)))
+      : 100;
+  } catch {
+    return 100;
+  }
+}
+
+function saveMaterialAudioVolume(attachmentId, percentage) {
+  if (!attachmentId) return;
+
+  try {
+    const key = getMaterialAudioVolumeStorageKey();
+    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    saved[String(attachmentId)] = Math.max(
+      0,
+      Math.min(100, Math.round(Number(percentage)))
+    );
+    localStorage.setItem(key, JSON.stringify(saved));
+  } catch {
+    // Storage restrictions must never interrupt audio playback.
+  }
+}
 const COMPARISON_MATERIAL_TYPE = "ComparacionOriginal";
 
 
@@ -1024,6 +1063,12 @@ function renderMaterialViewBlock(block) {
         '<span class="material-inline-audio-panel" data-material-audio-panel hidden>' +
           '<span class="material-inline-audio-time" data-material-audio-time>00:00 / --:--</span>' +
           '<input type="range" class="material-inline-audio-seek" data-material-audio-seek min="0" max="1000" step="1" value="0" disabled aria-label="Posición del audio">' +
+          '<label class="material-inline-audio-volume-label">Volumen de esta pista' +
+            '<span class="material-inline-audio-volume-controls">' +
+              '<input type="range" class="material-inline-audio-volume" data-material-audio-volume min="0" max="100" step="1" value="100" aria-label="Volumen individual de esta pista">' +
+              '<output class="material-inline-audio-volume-value" data-material-audio-volume-value>100%</output>' +
+            '</span>' +
+          '</label>' +
           '<label class="material-inline-audio-speed-label">Velocidad' +
             '<span class="material-inline-audio-speed-controls">' +
               '<select class="material-inline-audio-speed" data-material-audio-speed aria-label="Velocidad de reproducción">' +
@@ -1217,14 +1262,21 @@ function bindMaterialViewEvents(root = document) {
     const seekInput = wrapper.querySelector("[data-material-audio-seek]");
     const speedSelect = wrapper.querySelector("[data-material-audio-speed]");
     const speedInput = wrapper.querySelector("[data-material-audio-speed-custom]");
+    const volumeInput = wrapper.querySelector("[data-material-audio-volume]");
+    const volumeValue = wrapper.querySelector("[data-material-audio-volume-value]");
     const prepareButton = wrapper.querySelector("[data-material-audio-prepare]");
     const clearCacheButton = wrapper.querySelector("[data-material-audio-clear-cache]");
     const cacheStatus = wrapper.querySelector("[data-material-audio-cache-status]");
 
-    if (!player || !playButton || !detailsButton || !panel || !timeLabel || !seekInput || !speedSelect || !speedInput) return;
+    if (!player || !playButton || !detailsButton || !panel || !timeLabel || !seekInput || !speedSelect || !speedInput || !volumeInput || !volumeValue) return;
 
     const attachmentId = String(wrapper.dataset.materialAudioId || "");
     let seekPreviewSeconds = null;
+    const initialVolume = getSavedMaterialAudioVolume(attachmentId);
+    player.volume = initialVolume / 100;
+    volumeInput.value = String(initialVolume);
+    volumeValue.value = initialVolume + "%";
+    volumeValue.textContent = initialVolume + "%";
     let cacheBusy = false;
     setMaterialAudioPlaybackRate(
       player,
@@ -1249,7 +1301,33 @@ function bindMaterialViewEvents(root = document) {
       player.dataset.materialAudioPendingSeek = String(materialAudioMarkerTimeSeconds);
     }
 
+    function applyVolumePercentage(value, persist = false) {
+      const requested = Number(value);
+      if (!Number.isFinite(requested)) return false;
+
+      const percentage = Math.max(0, Math.min(100, Math.round(requested)));
+      player.volume = percentage / 100;
+      volumeInput.value = String(percentage);
+      volumeValue.value = percentage + "%";
+      volumeValue.textContent = percentage + "%";
+
+      if (persist) {
+        saveMaterialAudioVolume(attachmentId, percentage);
+      }
+      return true;
+    }
+
     function updateAudioUi() {
+      const volumePercentage = Math.max(
+        0,
+        Math.min(100, Math.round((Number(player.volume) || 0) * 100))
+      );
+      if (document.activeElement !== volumeInput) {
+        volumeInput.value = String(volumePercentage);
+      }
+      volumeValue.value = volumePercentage + "%";
+      volumeValue.textContent = volumePercentage + "%";
+
       const isPlaying = !player.paused && !player.ended;
       playButton.textContent = isPlaying ? "Ⅱ" : "▶";
       playButton.title = isPlaying ? "Pausar audio" : "Reproducir audio";
@@ -1467,7 +1545,8 @@ function bindMaterialViewEvents(root = document) {
       updateAudioUi,
       updateCacheControls,
       releasePreparedAudioSource,
-      applySpeedPercentage
+      applySpeedPercentage,
+      applyVolumePercentage
     };
 
     if (prepareButton) {
@@ -1641,6 +1720,14 @@ function bindMaterialViewEvents(root = document) {
       updateAudioUi();
     });
 
+    volumeInput.addEventListener("input", () => {
+      applyVolumePercentage(volumeInput.value);
+    });
+
+    volumeInput.addEventListener("change", () => {
+      applyVolumePercentage(volumeInput.value, true);
+    });
+
     speedSelect.addEventListener("change", () => {
       if (speedSelect.value === "custom") {
         speedInput.focus();
@@ -1707,7 +1794,7 @@ function bindMaterialViewEvents(root = document) {
       closeMaterialAudioPopovers(panel);
       const bounds = detailsButton.getBoundingClientRect();
       const panelWidth = Math.min(280, Math.max(190, window.innerWidth - 24));
-      const estimatedHeight = 230;
+      const estimatedHeight = 270;
       const left = Math.max(12, Math.min(bounds.left, window.innerWidth - panelWidth - 12));
       let top = bounds.bottom + 6;
       if (top + estimatedHeight > window.innerHeight - 12) {

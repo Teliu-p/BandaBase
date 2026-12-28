@@ -692,16 +692,23 @@ layout: null
             <div class="form-group">
 
               <label>
-                Color
+                Color e intensidad
               </label>
 
-              <div
-                id="newSongColorPicker"
-                class="color-picker"
-              ></div>
+              <div class="song-color-intensity-controls">
+                <div
+                  id="newSongColorPicker"
+                  class="color-picker"
+                ></div>
+
+                <label class="song-intensity-field" for="newSongIntensity">
+                  <span>Intensidad (1–5)</span>
+                  <input id="newSongIntensity" type="number" min="1" max="5" step="1" inputmode="numeric" placeholder="1–5">
+                </label>
+              </div>
 
               <div class="color-help">
-                El color se mostrará en el borde de la canción.
+                El color se muestra en la canción; la intensidad es opcional.
               </div>
 
             </div>
@@ -821,6 +828,17 @@ layout: null
       >
 
         <div class="filters">
+
+          <label class="song-search">
+            <span>Buscar canciones</span>
+            <input
+              id="songSearchInput"
+              type="search"
+              placeholder="Título, artista, género, cantante, BPM…"
+              autocomplete="off"
+              aria-label="Buscar canciones por título, artista, género, cantante o datos musicales"
+            >
+          </label>
 
           <div
             id="filterColor"
@@ -1116,13 +1134,20 @@ layout: null
               <div class="form-group">
 
                 <label>
-                  Color
+                  Color e intensidad
                 </label>
 
-                <div
-                  id="detailColorPicker"
-                  class="color-picker"
-                ></div>
+                <div class="song-color-intensity-controls">
+                  <div
+                    id="detailColorPicker"
+                    class="color-picker"
+                  ></div>
+
+                  <label class="song-intensity-field" for="detailIntensity">
+                    <span>Intensidad (1–5)</span>
+                    <input id="detailIntensity" type="number" min="1" max="5" step="1" inputmode="numeric" placeholder="1–5">
+                  </label>
+                </div>
 
               </div>
 
