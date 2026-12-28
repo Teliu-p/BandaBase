@@ -3830,7 +3830,7 @@ vm.runInNewContext(
 );
 const normalizeCatalogSearchText = value => String(value ?? "")
   .normalize("NFD")
-  .replace(/[\\u0300-\\u036f]/g, "")
+  .replace(/[\u0300-\u036f]/g, "")
   .toLocaleLowerCase("es");
 const catalogSearchFixture = {
   id: "song-search-fixture",
@@ -3845,7 +3845,7 @@ const catalogSearchFixture = {
   active_status: "Activa"
 };
 const getCatalogFixtureSingers = () => [{ singer: "Nóra", song_key: "F" }];
-for (const term of ["presencia", "miel", "worship", "nora", "71.03", "6/8", "4"]) {
+for (const term of ["presencia", "miel", "worship", "nora", "71.03", "6/8", "4", "miel presencia"]) {
   const catalogFilteredResults = catalogFilterContext.__testFilterSongs(
     [catalogSearchFixture],
     {

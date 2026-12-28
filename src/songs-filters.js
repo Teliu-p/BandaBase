@@ -282,25 +282,34 @@ function filterSongs(
   } =
     filters;
 
-  const searchTerm = normalizeText(String(search || "").trim());
+  const normalizeSearchText = value =>
+    normalizeText(
+      String(value ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+    );
+  const searchTerm = normalizeSearchText(String(search || "").trim());
+  const searchTokens = searchTerm.split(/\s+/).filter(Boolean);
 
   return songs.filter(
     song => {
 
-      if (searchTerm) {
+      if (searchTokens.length) {
         const singersText = getSongSingers(song)
           .map(item => item.singer || "")
           .join(" ");
         const searchableText = [
           song.name,
           song.artist,
+          song.singer,
           normalizeSongGenres(song.genre).join(" "),
           singersText,
           song.bpm,
           song.meter,
           song.intensity
         ].filter(value => value !== null && value !== undefined).join(" ");
-        if (!normalizeText(searchableText).includes(searchTerm)) {
+        const normalizedSongText = normalizeSearchText(searchableText);
+        if (!searchTokens.every(token => normalizedSongText.includes(token))) {
           return false;
         }
       }
