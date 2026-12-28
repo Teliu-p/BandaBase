@@ -3792,7 +3792,7 @@ assert.match(catalogMarkup, /id="createSongCard"\s+class="form-card hidden"/);
 assert.match(catalogControllerSource, /document\.getElementById\("songSearchInput"\)[\s\S]*?addEventListener\([\s\S]*?"input"[\s\S]*?renderSongs/);
 assert.match(catalogControllerSource, /hideCreateSong\(\);/);
 assert.match(catalogCss, /\.filters\s*\{[^}]*position:\s*sticky/s);
-assert.match(catalogFiltersSource, /searchableText[\s\S]*normalizeText\(searchableText\)\.includes\(searchTerm\)/);
+assert.match(catalogFiltersSource, /searchableText[\s\S]*normalizeSearchText\(searchableText\)[\s\S]*searchTokens\.every/);
 assert.match(catalogViewSource, /song-card-intensity-number/);
 assert.match(catalogFormsSource, /fieldIds\.intensity/);
 assert.match(catalogDataSource, /intensity/);
