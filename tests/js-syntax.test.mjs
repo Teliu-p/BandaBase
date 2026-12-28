@@ -3752,87 +3752,87 @@ assertScriptBefore(
 
 
 // Song catalogue search, intensity metadata, fractional BPM RPC and isolated audio gain.
-const songsFiltersSource = readFileSync(
+const catalogFiltersSource = readFileSync(
   join(srcDir, "songs-filters.js"),
   "utf8"
 );
-const songsFormsSource = readFileSync(
+const catalogFormsSource = readFileSync(
   join(srcDir, "songs-forms.js"),
   "utf8"
 );
-const songsViewSource = readFileSync(
+const catalogViewSource = readFileSync(
   join(srcDir, "songs-view.js"),
   "utf8"
 );
-const songsDataSource = readFileSync(
+const catalogDataSource = readFileSync(
   join(srcDir, "songs-data.js"),
   "utf8"
 );
-const songsControllerSource = readFileSync(
+const catalogControllerSource = readFileSync(
   join(srcDir, "songs-controller.js"),
   "utf8"
 );
-const songsDetailSource = readFileSync(
+const catalogDetailSource = readFileSync(
   join(srcDir, "songs-detail.js"),
   "utf8"
 );
-const materialsViewForVolume = readFileSync(
+const catalogMaterialsAudioSource = readFileSync(
   join(srcDir, "materials-view.js"),
   "utf8"
 );
-const songsMarkup = readFileSync(indexPath, "utf8");
-const songsCss = readFileSync(join(srcDir, "styles.css"), "utf8");
-const fractionalBpmAndIntensityMigration = readFileSync(
+const catalogMarkup = readFileSync(indexPath, "utf8");
+const catalogCss = readFileSync(join(srcDir, "styles.css"), "utf8");
+const catalogBpmIntensityMigration = readFileSync(
   join(root, "supabase/migrations/20261228233424_add_song_intensity_and_fix_fractional_bpm.sql"),
   "utf8"
 );
 
-assert.match(songsMarkup, /id="songSearchInput"/);
-assert.match(songsMarkup, /id="createSongCard"\s+class="form-card hidden"/);
-assert.match(songsControllerSource, /document\.getElementById\("songSearchInput"\)[\s\S]*?addEventListener\([\s\S]*?"input"[\s\S]*?renderSongs/);
-assert.match(songsControllerSource, /hideCreateSong\(\);/);
-assert.match(songsCss, /\.filters\s*\{[^}]*position:\s*sticky/s);
-assert.match(songsFiltersSource, /searchableText[\s\S]*normalizeText\(searchableText\)\.includes\(searchTerm\)/);
-assert.match(songsViewSource, /song-card-intensity-number/);
-assert.match(songsFormsSource, /fieldIds\.intensity/);
-assert.match(songsDataSource, /intensity/);
-assert.match(songsControllerSource, /intensity,/);
-assert.match(songsDetailSource, /detailIntensity[\s\S]*song\.intensity/);
+assert.match(catalogMarkup, /id="songSearchInput"/);
+assert.match(catalogMarkup, /id="createSongCard"\s+class="form-card hidden"/);
+assert.match(catalogControllerSource, /document\.getElementById\("songSearchInput"\)[\s\S]*?addEventListener\([\s\S]*?"input"[\s\S]*?renderSongs/);
+assert.match(catalogControllerSource, /hideCreateSong\(\);/);
+assert.match(catalogCss, /\.filters\s*\{[^}]*position:\s*sticky/s);
+assert.match(catalogFiltersSource, /searchableText[\s\S]*normalizeText\(searchableText\)\.includes\(searchTerm\)/);
+assert.match(catalogViewSource, /song-card-intensity-number/);
+assert.match(catalogFormsSource, /fieldIds\.intensity/);
+assert.match(catalogDataSource, /intensity/);
+assert.match(catalogControllerSource, /intensity,/);
+assert.match(catalogDetailSource, /detailIntensity[\s\S]*song\.intensity/);
 
-const fractionalRpcStart = fractionalBpmAndIntensityMigration.indexOf(
+const catalogFractionalRpcStart = catalogBpmIntensityMigration.indexOf(
   "CREATE OR REPLACE FUNCTION public.save_song_with_singers"
 );
-assert.ok(fractionalRpcStart >= 0, "The new migration must replace the song+singer RPC.");
-const fractionalRpcSource = fractionalBpmAndIntensityMigration.slice(fractionalRpcStart);
-assert.match(fractionalRpcSource, /bpm\s*=\s*nullif\(p_song_data->>'bpm', ''\)::numeric\(5,2\)/);
-assert.match(fractionalRpcSource, /original_bpm\s*=\s*nullif\(p_song_data->>'original_bpm', ''\)::numeric\(5,2\)/);
-assert.doesNotMatch(fractionalRpcSource, /(?:bpm|original_bpm)\s*=\s*nullif\([^\n]+::integer/);
-assert.match(fractionalBpmAndIntensityMigration, /ADD COLUMN intensity smallint/);
-assert.match(fractionalBpmAndIntensityMigration, /intensity BETWEEN 1 AND 5/);
-assert.match(fractionalBpmAndIntensityMigration, /GRANT SELECT \(intensity\), INSERT \(intensity\), UPDATE \(intensity\)/);
+assert.ok(catalogFractionalRpcStart >= 0, "The new migration must replace the song+singer RPC.");
+const catalogFractionalRpcSource = catalogBpmIntensityMigration.slice(catalogFractionalRpcStart);
+assert.match(catalogFractionalRpcSource, /bpm\s*=\s*nullif\(p_song_data->>'bpm', ''\)::numeric\(5,2\)/);
+assert.match(catalogFractionalRpcSource, /original_bpm\s*=\s*nullif\(p_song_data->>'original_bpm', ''\)::numeric\(5,2\)/);
+assert.doesNotMatch(catalogFractionalRpcSource, /(?:bpm|original_bpm)\s*=\s*nullif\([^\n]+::integer/);
+assert.match(catalogBpmIntensityMigration, /ADD COLUMN intensity smallint/);
+assert.match(catalogBpmIntensityMigration, /intensity BETWEEN 1 AND 5/);
+assert.match(catalogBpmIntensityMigration, /GRANT SELECT \(intensity\), INSERT \(intensity\), UPDATE \(intensity\)/);
 
-assert.match(materialsViewForVolume, /data-material-audio-volume/);
-assert.match(materialsViewForVolume, /player\.volume\s*=\s*initialVolume\s*\/\s*100/);
-assert.match(materialsViewForVolume, /player\.volume\s*=\s*percentage\s*\/\s*100/);
-assert.match(materialsViewForVolume, /saveMaterialAudioVolume\(attachmentId, percentage\)/);
-assert.match(materialsViewForVolume, /MATERIAL_AUDIO_VOLUME_STORAGE_PREFIX/);
-assert.match(materialsViewForVolume, /currentUser\?\.id/);
+assert.match(catalogMaterialsAudioSource, /data-material-audio-volume/);
+assert.match(catalogMaterialsAudioSource, /player\.volume\s*=\s*initialVolume\s*\/\s*100/);
+assert.match(catalogMaterialsAudioSource, /player\.volume\s*=\s*percentage\s*\/\s*100/);
+assert.match(catalogMaterialsAudioSource, /saveMaterialAudioVolume\(attachmentId, percentage\)/);
+assert.match(catalogMaterialsAudioSource, /MATERIAL_AUDIO_VOLUME_STORAGE_PREFIX/);
+assert.match(catalogMaterialsAudioSource, /currentUser\?\.id/);
 
 // Exercise the search predicate with accent folding across supported catalogue fields.
-const filterContext = {
+const catalogFilterContext = {
   normalizeSongGenres(value) {
     return Array.isArray(value) ? value : value ? [value] : [];
   }
 };
 vm.runInNewContext(
-  songsFiltersSource + "\nglobalThis.__testFilterSongs = filterSongs;",
-  filterContext
+  catalogFiltersSource + "\nglobalThis.__testFilterSongs = filterSongs;",
+  catalogFilterContext
 );
-const normalizeSongSearchText = value => String(value ?? "")
+const normalizeCatalogSearchText = value => String(value ?? "")
   .normalize("NFD")
   .replace(/[\\u0300-\\u036f]/g, "")
   .toLocaleLowerCase("es");
-const searchableFixture = {
+const catalogSearchFixture = {
   id: "song-search-fixture",
   name: "En tu presencia",
   artist: "Miel San Marcos",
@@ -3844,10 +3844,10 @@ const searchableFixture = {
   status: "Lista",
   active_status: "Activa"
 };
-const getFixtureSingers = () => [{ singer: "Nóra", song_key: "F" }];
+const getCatalogFixtureSingers = () => [{ singer: "Nóra", song_key: "F" }];
 for (const term of ["presencia", "miel", "worship", "nora", "71.03", "6/8", "4"]) {
-  const filtered = filterContext.__testFilterSongs(
-    [searchableFixture],
+  const catalogFilteredResults = catalogFilterContext.__testFilterSongs(
+    [catalogSearchFixture],
     {
       search: term,
       color: [],
@@ -3857,14 +3857,14 @@ for (const term of ["presencia", "miel", "worship", "nora", "71.03", "6/8", "4"]
       listStatus: "",
       activeStatus: ""
     },
-    getFixtureSingers,
-    normalizeSongSearchText
+    getCatalogFixtureSingers,
+    normalizeCatalogSearchText
   );
-  assert.equal(filtered.length, 1, "Song search should find " + term);
+  assert.equal(catalogFilteredResults.length, 1, "Song search should find " + term);
 }
 assert.equal(
-  filterContext.__testFilterSongs(
-    [searchableFixture],
+  catalogFilterContext.__testFilterSongs(
+    [catalogSearchFixture],
     {
       search: "no existe",
       color: [],
@@ -3874,8 +3874,8 @@ assert.equal(
       listStatus: "",
       activeStatus: ""
     },
-    getFixtureSingers,
-    normalizeSongSearchText
+    getCatalogFixtureSingers,
+    normalizeCatalogSearchText
   ).length,
   0,
   "Song search should exclude items that do not match."
