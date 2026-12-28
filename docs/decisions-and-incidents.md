@@ -375,3 +375,13 @@ Registrar fecha, síntoma visible, causa raíz confirmada (o marcarla como hipó
 - Se establece GitHub como fuente persistente y versionada del contexto de BandaBase. El chat y la memoria del asistente son contextos volátiles y no pueden ser el único registro de requisitos, decisiones, evidencia o pendientes.
 - Se separan seis funciones documentales: índice conciso (`AI_CONTEXT.md`), instrucciones para agentes (`AGENTS.md`), protocolo de trabajo (`docs/ai-work-protocol.md`), handoff actual (`docs/active-work.md`), fotografía técnica (`docs/current-state.md`), mapa de arquitectura, especificación de producto e historial de decisiones/incidentes.
 - La antigua puerta de entrada extensa se conserva como archivo histórico, no como estado vigente. Los nuevos cambios deben sincronizar código, pruebas y documentación en la misma PR.
+
+
+## 2026-12-28 — BPM decimal, intensidad musical y control de volumen por pista
+
+- **Incidente BPM:** el log PostgreSQL de producción registró `invalid input syntax for type integer: "71.03"` dentro de `public.save_song_with_singers`. Las columnas `songs.bpm` y `songs.original_bpm` ya eran `numeric(5,2)`; el error estaba en los casts internos a `integer`. La migración `20261228233424_add_song_intensity_and_fix_fractional_bpm` reemplaza esos casts por `numeric(5,2)` y conserva el chequeo de autenticación, pertenencia a la banda, `search_path`, permisos de ejecución y reemplazo atómico de cantantes.
+- **Intensidad:** nueva columna nullable `songs.intensity smallint`, con rango permitido 1–5. Se otorgaron SELECT/INSERT/UPDATE por columna a `authenticated`, sin ampliar grants generales ni cambiar RLS. Una RPC que no reciba `intensity` conserva el valor existente por compatibilidad.
+- **Buscador de canciones:** búsqueda en vivo normalizada por título, artista, género, cantante, BPM, métrica e intensidad; se combina con los filtros existentes. Buscador y filtros quedan sticky debajo de la cabecera.
+- **Alta de canciones:** el formulario se inicia cerrado en la vista de catálogo y solo se abre mediante «Agregar canción».
+- **Volumen de Materiales:** cada elemento de audio usa su propia propiedad nativa `HTMLMediaElement.volume`, limitada a 0–100 %, con preferencia local por cuenta y adjunto. No se amplifica la fuente, no se reescribe el archivo, no se toca el volumen global y el nivel de una pista no modifica las otras en reproducción grupal. La persistencia es local al navegador/dispositivo y debe probarse físicamente en escritorio y móvil.
+- **Estado de integración:** la migración se aplicó en Supabase el 2026-12-28; los cambios de interfaz y sus pruebas están en la rama `feat/song-search-volume-intensity-bpm-20261228` hasta merge y despliegue verificados.

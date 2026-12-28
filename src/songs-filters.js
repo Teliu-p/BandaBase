@@ -224,6 +224,9 @@ function populateSongFilters(
 
 function getSongFilterValues() {
   return {
+    search:
+      document.getElementById("songSearchInput")?.value || "",
+
     color:
       getMultiFilterValues("filterColor"),
 
@@ -274,12 +277,33 @@ function filterSongs(
     artist,
     singer,
     listStatus,
-    activeStatus
+    activeStatus,
+    search
   } =
     filters;
 
+  const searchTerm = normalizeText(String(search || "").trim());
+
   return songs.filter(
     song => {
+
+      if (searchTerm) {
+        const singersText = getSongSingers(song)
+          .map(item => item.singer || "")
+          .join(" ");
+        const searchableText = [
+          song.name,
+          song.artist,
+          normalizeSongGenres(song.genre).join(" "),
+          singersText,
+          song.bpm,
+          song.meter,
+          song.intensity
+        ].filter(value => value !== null && value !== undefined).join(" ");
+        if (!normalizeText(searchableText).includes(searchTerm)) {
+          return false;
+        }
+      }
 
       if (
         color.length &&

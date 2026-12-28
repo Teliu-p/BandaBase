@@ -1,11 +1,14 @@
 # Mapa de arquitectura de BandaBase
 
-**Última actualización documental del mapa:** 2026-11-17. El inventario base de módulos se levantó inicialmente sobre PR #136 (2026-11-03), pero las secciones posteriores documentan evoluciones hasta PR #157 y #159. HEAD integrado verificado al actualizar: `85a8a33042e0731dc1fc8eff0d85372090e021c2`. Este mapa explica los acoplamientos conocidos; no reemplaza revisar el código y `index.html` del SHA de trabajo. Los archivos de migración nuevos deben coincidir por prefijo con las versiones aplicadas en Supabase.
+**Última actualización documental del mapa:** 2026-12-28. El inventario base de módulos se levantó inicialmente sobre PR #136 (2026-11-03), con evoluciones integradas hasta PR #162 (2026-11-17). HEAD de `main` verificado como base del trabajo actual: `63079bc5230d0a061f00e78fa069274f57851653`. Este mapa explica los acoplamientos conocidos; no reemplaza revisar el código y `index.html` del SHA de trabajo. Los archivos de migración nuevos deben coincidir por prefijo con las versiones aplicadas en Supabase.
 
 ## 1. Arquitectura a alto nivel
 
-- index.html contiene la estructura de pantallas, formularios y etiquetas script.
-- src/styles.css contiene el diseño visual y los estados responsive.
+- index.html contiene la estructura de pantallas, formularios y etiquetas script. En Canciones aloja el buscador, los filtros y los formularios opcionales de alta/edición.
+- src/styles.css contiene el diseño visual y los estados responsive; la barra de búsqueda/filtros de Canciones es sticky debajo de la cabecera.
+- src/songs-filters.js combina los filtros múltiples con búsqueda normalizada por título, artista, género, cantante, BPM, métrica e intensidad.
+- src/songs-forms.js y src/songs-data.js leen, validan, seleccionan y persisten intensidad; src/songs-view.js presenta el número junto al color.
+- src/materials-view.js controla el reproductor por adjunto; el volumen individual usa `HTMLMediaElement.volume` y preferencias localStorage separadas por usuario/adjunto, sin procesamiento de audio ni ganancia global.
 - src/*.js contiene la lógica de UI, estado, persistencia y renderizado.
 - Supabase Auth autentica usuarios; PostgreSQL almacena la información; RLS valida acceso por usuario, banda, propiedad y rol; Storage guarda archivos adjuntos.
 - GitHub Actions ejecuta pruebas, análisis ESLint y smoke tests de Chromium. GitHub Pages despliega main.

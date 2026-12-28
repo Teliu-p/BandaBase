@@ -222,6 +222,16 @@ function readSongFormFields(
       ? Number(bpmValue)
       : null;
 
+  const intensityValue =
+    document.getElementById(
+      fieldIds.intensity
+    )?.value.trim() || "";
+
+  const intensity =
+    intensityValue
+      ? Number(intensityValue)
+      : null;
+
   const duration =
     parseDuration(
       document.getElementById(
@@ -270,6 +280,7 @@ function readSongFormFields(
     artist,
     genre,
     bpm,
+    intensity,
     duration,
     meter,
     color,
@@ -296,6 +307,7 @@ function readCreateSongForm(
       artist: "newSongArtist",
       genre: "newSongGenre",
       bpm: "newSongBpm",
+      intensity: "newSongIntensity",
       duration: "newSongDuration",
       meter: "newSongMeter",
       listStatus: "newSongListStatus",
@@ -326,6 +338,7 @@ function readSongDetailForm(
         artist: "detailArtist",
         genre: "detailGenre",
         bpm: "detailBpm",
+        intensity: "detailIntensity",
         duration: "detailDuration",
         meter: "detailMeter",
         listStatus: "detailListStatus",

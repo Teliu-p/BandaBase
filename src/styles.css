@@ -332,10 +332,106 @@
     ========================= */
 
     .filters {
+      position: sticky;
+      top: 76px;
+      z-index: 15;
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 22px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bb-surface, #fff);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
+    }
+
+    .song-search {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      color: var(--bb-text, var(--text));
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .song-search span {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .song-search input {
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+    }
+
+    .song-color-intensity-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .song-intensity-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 92px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .song-intensity-field input {
+      width: 92px;
+      max-width: 100%;
+      min-height: 40px;
+    }
+
+    .song-card-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .song-card-heading .song-title {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .song-card-color-intensity {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 0 0 auto;
+      min-height: 24px;
+      margin-top: 1px;
+      padding: 2px 7px;
+      border: 1px solid var(--bb-border, #d1d5db);
+      border-radius: 999px;
+      color: var(--bb-text, #374151);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .song-card-color-dot {
+      width: 10px;
+      height: 10px;
+      flex: 0 0 10px;
+      border: 1px solid rgba(0, 0, 0, .18);
+      border-radius: 50%;
+    }
+
+    .song-card-intensity-number {
+      min-width: 12px;
+      text-align: center;
     }
 
     .filter-select {
@@ -1936,6 +2032,7 @@
       }
 
       .filters {
+        top: 112px;
         grid-template-columns: 1fr 1fr;
       }
 
@@ -3801,6 +3898,39 @@
   margin: 0;
   padding: 0;
   accent-color: var(--bb-accent);
+}
+
+.material-inline-audio-volume-label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.material-inline-audio-volume-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.material-inline-audio-volume {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 20px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--bb-accent);
+}
+
+.material-inline-audio-volume-value {
+  flex: 0 0 38px;
+  color: var(--bb-text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .material-inline-audio-speed-label {

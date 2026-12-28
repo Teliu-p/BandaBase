@@ -358,6 +358,11 @@ function renderSongs() {
    EVENTOS DE FILTROS
 ============================================================ */
 
+document.getElementById("songSearchInput").addEventListener(
+  "input",
+  renderSongs
+);
+
 [
   "filterListStatus",
   "filterActiveStatus"
@@ -524,6 +529,9 @@ document.getElementById(
   hideCreateSong
 );
 
+// Start in catalog mode; the create form only opens from its explicit button.
+hideCreateSong();
+
 
 /* ============================================================
    CANTANTES - NUEVA CANCIÓN
@@ -579,6 +587,7 @@ document.getElementById(
       duration,
       meter,
       color,
+      intensity,
       listStatus,
       activeStatus,
       singers
@@ -637,6 +646,8 @@ document.getElementById(
       meter,
 
       color,
+
+      intensity,
 
       status:
         listStatus,
