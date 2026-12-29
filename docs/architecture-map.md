@@ -9,6 +9,8 @@
 - src/songs-filters.js combina los filtros múltiples con búsqueda normalizada por título, artista, género, cantante, BPM, métrica e intensidad.
 - src/songs-forms.js y src/songs-data.js leen, validan, seleccionan y persisten intensidad; src/songs-view.js presenta el número junto al color.
 - src/materials-view.js controla el reproductor por adjunto; el volumen individual usa `HTMLMediaElement.volume` y preferencias localStorage separadas por usuario/adjunto, sin procesamiento de audio ni ganancia global.
+- src/app-auth.js limpia el estado de la sesión y debe dejar cerrado el formulario de nueva canción; no debe revelar formularios al restaurar la sesión persistida.
+- src/app-navigation.js garantiza el catálogo como vista inicial de Canciones cuando no hay una canción abierta: oculta `#createSongCard`, muestra `#songsBrowser` y oculta el detalle.
 - src/*.js contiene la lógica de UI, estado, persistencia y renderizado.
 - Supabase Auth autentica usuarios; PostgreSQL almacena la información; RLS valida acceso por usuario, banda, propiedad y rol; Storage guarda archivos adjuntos.
 - GitHub Actions ejecuta pruebas, análisis ESLint y smoke tests de Chromium. GitHub Pages despliega main.

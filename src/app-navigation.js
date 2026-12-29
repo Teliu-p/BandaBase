@@ -204,6 +204,12 @@ function showSection(
   ) {
 
     document.getElementById(
+      "createSongCard"
+    )?.classList.add(
+      "hidden"
+    );
+
+    document.getElementById(
       "songsBrowser"
     ).classList.remove(
       "hidden"

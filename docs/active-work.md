@@ -4,7 +4,8 @@
 **Repositorio:** [Teliu-p/BandaBase](https://github.com/Teliu-p/BandaBase)  
 **Rama integrada:** `main`  
 **HEAD de `main` verificado tras PR #163:** `d33173808819307e1fc5570688719e759851b496` — [commit](https://github.com/Teliu-p/BandaBase/commit/d33173808819307e1fc5570688719e759851b496).  
-**Último cambio funcional:** PR [#163](https://github.com/Teliu-p/BandaBase/pull/163), fusionada el 2026-12-28. CI de PR y post-merge aprobadas; GitHub Pages desplegó este SHA correctamente (run [52410975235](https://github.com/Teliu-p/BandaBase/actions/runs/52410975235)).  
+**Último cambio funcional integrado:** PR [#163](https://github.com/Teliu-p/BandaBase/pull/163), fusionada el 2026-12-28.  
+**Corrección pendiente de integración:** PR [#165](https://github.com/Teliu-p/BandaBase/pull/165) — mantener cerrado el formulario Nueva canción durante la recuperación de sesión y la navegación inicial.  
 **Aplicación:** https://teliu-p.github.io/BandaBase/  
 **Supabase project ref:** `evuwcikuxptrgzdzejov`.
 
@@ -15,7 +16,8 @@
 - Migración Supabase `20261228233424_add_song_intensity_and_fix_fractional_bpm` aplicada y confirmada en el historial remoto. Corrige los casts de `bpm` y `original_bpm` en `save_song_with_singers` a `numeric(5,2)`; agrega `songs.intensity` opcional (`smallint`, 1–5) y sus permisos por columna para `authenticated`. No modifica canciones existentes ni políticas RLS.
 - Evidencia de causa raíz: log PostgreSQL de producción del 2026-12-28 con `invalid input syntax for type integer: "71.03"`, originado en `save_song_with_singers`; la tabla ya tenía ambos BPM como `numeric(5,2)`.
 - La interfaz de búsqueda, filtros sticky, formulario de creación cerrado, intensidad y volumen individual quedó integrada por PR #163 en `main` y desplegada mediante GitHub Pages. Test post-merge run [52410977397](https://github.com/Teliu-p/BandaBase/actions/runs/52410977397) exitoso; deploy Pages [52410975235](https://github.com/Teliu-p/BandaBase/actions/runs/52410975235) exitoso.
-- Validación física pendiente: probar con pistas reales el volumen individual, niveles independientes durante reproducción agrupada y comportamiento en Android/móvil. CI no sustituye esa prueba auditiva.
+- Incidencia reportada tras PR #163: el formulario Nueva canción seguía visible al recargar. Causa raíz confirmada: `clearBandabaseSessionData()` en `src/app-auth.js` quitaba `hidden` de `#createSongCard` durante la recuperación de la sesión persistida. La corrección en PR #165 lo mantiene oculto y la navegación lo oculta de nuevo siempre que se entra a Canciones sin estar editando una canción.
+- Validación física pendiente: probar con pistas reales el volumen individual, niveles independientes durante reproducción grupal y comportamiento en Android/móvil. CI no sustituye esa prueba auditiva.
 
 ## 2. Estado integrado reciente
 
