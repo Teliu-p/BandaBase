@@ -239,7 +239,7 @@ function clearBandabaseSessionData() {
 
   document.getElementById("songDetail")?.classList.add("hidden");
   document.getElementById("songsBrowser")?.classList.remove("hidden");
-  document.getElementById("createSongCard")?.classList.remove("hidden");
+  document.getElementById("createSongCard")?.classList.add("hidden");
   document.getElementById("listDetail")?.classList.add("hidden");
   document.getElementById("listsBrowser")?.classList.remove("hidden");
 

@@ -1407,6 +1407,24 @@ assert.doesNotMatch(
   "app-navigation.js no debe iniciar directamente el flujo de autenticación."
 );
 
+
+// The create-song form must remain closed after restoring the persisted auth session.
+assert.match(
+  appAuthSource,
+  /getElementById\("createSongCard"\)\?\.classList\.add\("hidden"\)/,
+  "El reinicio de autenticación debe mantener cerrado el formulario de nueva canción."
+);
+assert.doesNotMatch(
+  appAuthSource,
+  /getElementById\("createSongCard"\)\?\.classList\.remove\("hidden"\)/,
+  "El reinicio de autenticación no debe volver a mostrar el formulario de nueva canción."
+);
+assert.match(
+  appNavigationSource,
+  /if\s*\(\s*sectionName === "canciones"\s*&&\s*!currentSong\s*\)[\s\S]*?getElementById\(\s*"createSongCard"\s*\)\?\.classList\.add\(\s*"hidden"\s*\)/,
+  "Al entrar a Canciones sin editar una canción, debe quedar visible el catálogo y oculto el formulario de alta."
+);
+
 assertScriptBefore(
   html,
   "src/app-band.js",

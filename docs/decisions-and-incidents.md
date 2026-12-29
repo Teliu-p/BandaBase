@@ -385,3 +385,12 @@ Registrar fecha, síntoma visible, causa raíz confirmada (o marcarla como hipó
 - **Alta de canciones:** el formulario se inicia cerrado en la vista de catálogo y solo se abre mediante «Agregar canción».
 - **Volumen de Materiales:** cada elemento de audio usa su propia propiedad nativa `HTMLMediaElement.volume`, limitada a 0–100 %, con preferencia local por cuenta y adjunto. No se amplifica la fuente, no se reescribe el archivo, no se toca el volumen global y el nivel de una pista no modifica las otras en reproducción grupal. La persistencia es local al navegador/dispositivo y debe probarse físicamente en escritorio y móvil.
 - **Estado de integración:** PR #163 fue fusionada en `main` como `d33173808819307e1fc5570688719e759851b496`. CI de PR y post-merge aprobadas; GitHub Pages desplegó correctamente ese SHA. La migración Supabase quedó aplicada y registrada. Sigue pendiente la validación manual de volumen con audios reales y móviles.
+
+
+## 2026-12-28 — Formulario Nueva canción reaparecía al recargar
+
+- **Síntoma:** pese a que el HTML y `songs-controller.js` iniciaban el formulario oculto, al recargar con una sesión persistida `#createSongCard` aparecía abierto.
+- **Causa raíz comprobada:** `clearBandabaseSessionData()` (ejecutada por `handleAuthSession` durante la recuperación de la sesión) hacía `classList.remove("hidden")` sobre `#createSongCard`. Esto invertía el estado inicial que ya establecía `hideCreateSong()`.
+- **Corrección:** el reset de sesión ahora aplica `classList.add("hidden")`; al entrar en la sección Canciones sin una canción actualmente abierta, `showSection()` también fuerza el formulario cerrado. El botón «Agregar canción» sigue siendo el único camino normal para abrirlo.
+- **Regresión:** los tests verifican que el reset no vuelva a quitar `hidden` y que la rama de navegación de Canciones mantenga oculto el formulario.
+- **Seguimiento:** PR #165; no considerar desplegado hasta que CI, merge y Pages estén verificados.
