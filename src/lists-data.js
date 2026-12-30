@@ -188,10 +188,48 @@ async function deleteBandLists(
 const BAND_LIST_ITEM_SINGER_COLUMNS = `
   id,
   list_item_id,
+  band_person_id,
   singer_user_id,
   singer_name,
   created_at
 `;
+
+const BAND_PEOPLE_COLUMNS = `
+  id,
+  band_id,
+  display_name,
+  linked_user_id,
+  active,
+  created_by,
+  created_at
+`;
+
+async function getBandPeopleByBandId(supabaseClient, bandId) {
+  return await supabaseClient
+    .from("band_people")
+    .select(BAND_PEOPLE_COLUMNS)
+    .eq("band_id", bandId)
+    .order("active", { ascending: false })
+    .order("display_name", { ascending: true });
+}
+
+async function createBandPerson(supabaseClient, bandId, displayName) {
+  return await supabaseClient
+    .from("band_people")
+    .insert({ band_id: bandId, display_name: displayName })
+    .select(BAND_PEOPLE_COLUMNS)
+    .single();
+}
+
+async function updateBandPerson(supabaseClient, bandId, personId, changes) {
+  return await supabaseClient
+    .from("band_people")
+    .update(changes)
+    .eq("band_id", bandId)
+    .eq("id", personId)
+    .select(BAND_PEOPLE_COLUMNS)
+    .single();
+}
 
 
 async function getBandListItemSingersByItemIds(supabaseClient, listItemIds) {
@@ -211,6 +249,16 @@ async function replaceBandListItemSingers(supabaseClient, listItemId, singerUser
     {
       p_list_item_id: listItemId,
       p_singer_user_ids: [...new Set((singerUserIds || []).filter(Boolean))]
+    }
+  );
+}
+
+async function replaceBandListItemPerformers(supabaseClient, listItemId, bandPersonIds) {
+  return await supabaseClient.rpc(
+    "replace_band_list_item_performers",
+    {
+      p_list_item_id: listItemId,
+      p_band_person_ids: [...new Set((bandPersonIds || []).filter(Boolean))]
     }
   );
 }
