@@ -388,33 +388,110 @@ function filterSongs(
 }
 
 
-function sortSongsByColor(songs) {
-  return (songs || []).slice().sort((left, right) => {
-    const leftColor = String(left?.color ?? "").trim();
-    const rightColor = String(right?.color ?? "").trim();
+const SONG_GENRE_SORT_ORDER = [
+  "Pop Rock",
+  "Gospel/Soul/Funk",
+  "Reggaeton",
+  "Coritos Menores",
+  "Coritos Mayores",
+  "Baladas",
+  "Worship",
+  "Himnos",
+  "Boleros"
+];
 
-    if (!leftColor && rightColor) {
-      return 1;
-    }
+function normalizeSongGenreSortValue(value) {
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("es")
+    .replace(/\s*\/\s*/g, "/")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
-    if (leftColor && !rightColor) {
-      return -1;
-    }
+function getSongGenreSortInfo(song) {
+  const genres = normalizeSongGenres(song?.genre);
+  const normalizedGenres = genres.map(normalizeSongGenreSortValue);
+  const matchingOrders = normalizedGenres
+    .map(genre => SONG_GENRE_SORT_ORDER.findIndex(
+      orderedGenre => normalizeSongGenreSortValue(orderedGenre) === genre
+    ))
+    .filter(order => order >= 0);
 
-    const colorOrder = leftColor.localeCompare(
-      rightColor,
-      "en",
-      { sensitivity: "base" }
-    );
+  if (matchingOrders.length) {
+    return {
+      order: Math.min(...matchingOrders),
+      label: ""
+    };
+  }
 
-    if (colorOrder !== 0) {
-      return colorOrder;
-    }
+  if (genres.length) {
+    return {
+      order: SONG_GENRE_SORT_ORDER.length,
+      label: genres[0]
+    };
+  }
 
-    return String(left?.name ?? "").localeCompare(
-      String(right?.name ?? ""),
-      "es",
-      { sensitivity: "base" }
-    );
-  });
+  return {
+    order: SONG_GENRE_SORT_ORDER.length + 1,
+    label: ""
+  };
+}
+
+function compareSongColors(left, right) {
+  const leftColor = String(left?.color ?? "").trim();
+  const rightColor = String(right?.color ?? "").trim();
+
+  if (!leftColor && rightColor) {
+    return 1;
+  }
+
+  if (leftColor && !rightColor) {
+    return -1;
+  }
+
+  return leftColor.localeCompare(
+    rightColor,
+    "en",
+    { sensitivity: "base" }
+  );
+}
+
+function sortSongsByGenre(songs) {
+  return (songs || [])
+    .map(song => ({
+      song,
+      genre: getSongGenreSortInfo(song)
+    }))
+    .sort((left, right) => {
+      if (left.genre.order !== right.genre.order) {
+        return left.genre.order - right.genre.order;
+      }
+
+      if (left.genre.order === SONG_GENRE_SORT_ORDER.length) {
+        const genreLabelOrder = left.genre.label.localeCompare(
+          right.genre.label,
+          "es",
+          { sensitivity: "base" }
+        );
+
+        if (genreLabelOrder !== 0) {
+          return genreLabelOrder;
+        }
+      }
+
+      const colorOrder = compareSongColors(left.song, right.song);
+
+      if (colorOrder !== 0) {
+        return colorOrder;
+      }
+
+      return String(left.song?.name ?? "").localeCompare(
+        String(right.song?.name ?? ""),
+        "es",
+        { sensitivity: "base" }
+      );
+    })
+    .map(entry => entry.song);
 }
