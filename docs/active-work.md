@@ -1,22 +1,22 @@
 # BandaBase — handoff operativo vigente
 
-**Corte:** 2026-12-28 (Argentina).  
+**Corte:** 2026-12-30 (Argentina).  
 **Repositorio:** [Teliu-p/BandaBase](https://github.com/Teliu-p/BandaBase)  
 **Rama integrada:** `main`  
-**HEAD de `main` verificado tras PR #163:** `d33173808819307e1fc5570688719e759851b496` — [commit](https://github.com/Teliu-p/BandaBase/commit/d33173808819307e1fc5570688719e759851b496).  
-**Último cambio funcional integrado:** PR [#163](https://github.com/Teliu-p/BandaBase/pull/163), fusionada el 2026-12-28.  
-**Corrección pendiente de integración:** PR [#165](https://github.com/Teliu-p/BandaBase/pull/165) — mantener cerrado el formulario Nueva canción durante la recuperación de sesión y la navegación inicial.  
+**HEAD de `main` verificado tras PR #165:** `51e76426a58c6cc167e4b9121175d13255198b34` — [commit](https://github.com/Teliu-p/BandaBase/commit/51e76426a58c6cc167e4b9121175d13255198b34).  
+**Último cambio funcional integrado:** PR [#165](https://github.com/Teliu-p/BandaBase/pull/165), fusionada el 2026-12-29.  
+**Cambio candidato:** ordenar el catálogo por grupos de color, con títulos alfabéticos dentro de cada grupo y canciones sin color al final. Rama `feat/sort-song-catalog-by-color-20261230`.  
 **Aplicación:** https://teliu-p.github.io/BandaBase/  
 **Supabase project ref:** `evuwcikuxptrgzdzejov`.
 
 > Este archivo es un handoff breve, no una fuente independiente de verdad. En cada sesión se debe comprobar el SHA de main y actualizar esta fotografía cuando cambie el estado. La inspección de este documento no sustituye consultar GitHub ni Supabase.
 
-## 1. Estado operativo al 2026-12-28
+## 1. Estado operativo al 2026-12-30
 
 - Migración Supabase `20261228233424_add_song_intensity_and_fix_fractional_bpm` aplicada y confirmada en el historial remoto. Corrige los casts de `bpm` y `original_bpm` en `save_song_with_singers` a `numeric(5,2)`; agrega `songs.intensity` opcional (`smallint`, 1–5) y sus permisos por columna para `authenticated`. No modifica canciones existentes ni políticas RLS.
 - Evidencia de causa raíz: log PostgreSQL de producción del 2026-12-28 con `invalid input syntax for type integer: "71.03"`, originado en `save_song_with_singers`; la tabla ya tenía ambos BPM como `numeric(5,2)`.
 - La interfaz de búsqueda, filtros sticky, formulario de creación cerrado, intensidad y volumen individual quedó integrada por PR #163 en `main` y desplegada mediante GitHub Pages. Test post-merge run [52410977397](https://github.com/Teliu-p/BandaBase/actions/runs/52410977397) exitoso; deploy Pages [52410975235](https://github.com/Teliu-p/BandaBase/actions/runs/52410975235) exitoso.
-- Incidencia reportada tras PR #163: el formulario Nueva canción seguía visible al recargar. Causa raíz confirmada: `clearBandabaseSessionData()` en `src/app-auth.js` quitaba `hidden` de `#createSongCard` durante la recuperación de la sesión persistida. La corrección en PR #165 lo mantiene oculto y la navegación lo oculta de nuevo siempre que se entra a Canciones sin estar editando una canción.
+- Incidencia reportada tras PR #163: el formulario Nueva canción seguía visible al recargar. Causa raíz confirmada: `clearBandabaseSessionData()` en `src/app-auth.js` quitaba `hidden` de `#createSongCard` durante la recuperación de la sesión persistida. PR #165 la corrigió y quedó integrada/desplegada; Tests [52413854141](https://github.com/Teliu-p/BandaBase/actions/runs/52413854141) y Pages [52413852517](https://github.com/Teliu-p/BandaBase/actions/runs/52413852517) exitosos.
 - Validación física pendiente: probar con pistas reales el volumen individual, niveles independientes durante reproducción grupal y comportamiento en Android/móvil. CI no sustituye esa prueba auditiva.
 
 ## 2. Estado integrado reciente
@@ -27,7 +27,7 @@
 | PR [#159](https://github.com/Teliu-p/BandaBase/pull/159) — límite de Storage de proyecto | Fusionada en main como `7ccfb3b0e4bd7ebc629fa020cb3414d1b8b6e061` | Límite de 700.000.000 bytes, avisos 70/85 %, preflight y defensa PostgreSQL RLS restrictive. |
 | PR [#161](https://github.com/Teliu-p/BandaBase/pull/161) — alinear versión de migración | Fusionada; su merge commit es el HEAD actual | El archivo SQL ahora coincide con el tracking remoto `20261112204157`. No vuelve a ejecutar SQL. |
 
-**CI y publicación:** para el HEAD actual, los workflows finales de Tests y Pages terminaron exitosamente: [Tests](https://github.com/Teliu-p/BandaBase/actions/runs/43303988557) · [Pages build/deployment](https://github.com/Teliu-p/BandaBase/actions/runs/43303988828). Volver a verificar para cualquier commit posterior.
+**CI y publicación del HEAD de main al inicio de esta tarea:** Tests [52413854141](https://github.com/Teliu-p/BandaBase/actions/runs/52413854141) y Pages [52413852517](https://github.com/Teliu-p/BandaBase/actions/runs/52413852517), ambos exitosos. El cambio candidato de ordenación aún debe pasar su propia CI y despliegue.
 
 ## 2. Estado de audio — distinciones importantes
 
@@ -61,3 +61,11 @@
 - No confiar en este corte cuando el SHA real de main sea posterior.
 - Registrar cada petición estable, decisión aprobada, causa raíz, limitación de prueba o pendiente en el documento especializado correspondiente, no solo en el chat.
 - Cerrar cada PR con código y documentación sincronizados; dejar explícito qué no pudo probarse.
+
+
+## 6. Cambio candidato — ordenación del catálogo por color
+
+- Rama: `feat/sort-song-catalog-by-color-20261230`, basada en `51e76426a58c6cc167e4b9121175d13255198b34`.
+- Los filtros y la búsqueda se aplican primero; el resultado se ordena por color y título. Las canciones sin color se agrupan al final.
+- La ordenación trabaja sobre una copia y no modifica datos ni el orden de `allSongs`.
+- PR/CI/Pages del cambio nuevo: pendientes al momento de este handoff.

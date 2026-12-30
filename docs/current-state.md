@@ -1,14 +1,14 @@
 # Estado técnico actual de BandaBase
 
-**Fotografía vigente actualizada:** 2026-12-28 (Argentina).  
-**HEAD real de `main` verificado:** `d33173808819307e1fc5570688719e759851b496` — [commit](https://github.com/Teliu-p/BandaBase/commit/d33173808819307e1fc5570688719e759851b496).  
-**Último cambio funcional integrado:** PR [#163](https://github.com/Teliu-p/BandaBase/pull/163), desplegada correctamente.  
-**Corrección en curso:** PR [#165](https://github.com/Teliu-p/BandaBase/pull/165) corrige la restauración indebida del formulario de nueva canción tras recuperar la sesión.  
+**Fotografía vigente actualizada:** 2026-12-30 (Argentina).  
+**HEAD real de `main` verificado al iniciar este trabajo:** `51e76426a58c6cc167e4b9121175d13255198b34` — [commit](https://github.com/Teliu-p/BandaBase/commit/51e76426a58c6cc167e4b9121175d13255198b34).  
+**Último cambio funcional integrado:** PR [#165](https://github.com/Teliu-p/BandaBase/pull/165), integrada como `51e76426a58c6cc167e4b9121175d13255198b34`; Tests post-merge [52413854141](https://github.com/Teliu-p/BandaBase/actions/runs/52413854141) y Pages [52413852517](https://github.com/Teliu-p/BandaBase/actions/runs/52413852517) finalizaron correctamente.  
+**Cambio en curso:** agrupar los resultados del catálogo por color, con orden alfabético por título dentro de cada grupo y canciones sin color al final.  
 **Supabase:** proyecto `evuwcikuxptrgzdzejov`, región `sa-east-1`, PostgreSQL 17 (estado de salud consultado selectivamente; no equivale a una auditoría integral).  
 **Migración remota más reciente aplicada en este trabajo:** `20261228233424_add_song_intensity_and_fix_fractional_bpm`. La función `public.save_song_with_singers` convierte BPM actual y original a `numeric(5,2)`; la columna `songs.intensity` es opcional `smallint` (1–5) con grants por columna para `authenticated`. La migración no modifica filas existentes ni políticas RLS.  
 **Causa raíz del error BPM:** un log PostgreSQL del 2026-12-28 registró `invalid input syntax for type integer: "71.03"` en el cast interno de `save_song_with_singers`; las columnas ya eran `numeric(5,2)`.  
-**Cambios de interfaz integrados por PR #163:** buscador combinado, filtros sticky, alta de canción, intensidad junto al color y control de volumen 0–100 % independiente por audio (persistencia local por usuario/adjunto). CI de PR y post-merge aprobadas; despliegue Pages exitoso.  
-**Incidencia de alta de canción:** se confirmó que `clearBandabaseSessionData()` quitaba `hidden` de `#createSongCard` al recuperar una sesión; la PR #165 cambia el reset a ocultar el formulario y refuerza el estado inicial de navegación.  
+**Cambios de interfaz integrados por PR #163:** buscador combinado, filtros sticky, alta de canción, intensidad junto al color y control de volumen 0–100 % independiente por audio (persistencia local por usuario/adjunto). CI de PR y post-merge aprobadas; despliegue Pages exitoso. PR #165 corrigió además el estado del formulario Nueva canción al recuperar la sesión; CI y Pages post-merge del SHA anterior están verificadas.  
+**Incidencia de alta de canción (resuelta en PR #165):** `clearBandabaseSessionData()` quitaba `hidden` de `#createSongCard` al recuperar una sesión; el reset ahora mantiene oculto el formulario y la navegación refuerza el estado inicial.  
 Pendiente la prueba manual con audios reales, incluyendo reproducción grupal y móviles.  
 **Migración de cuota:** versión remota `20261112204157`, mismo prefijo que `supabase/migrations/20261112204157_enforce_storage_quota.sql`. Tope app de 700.000.000 bytes (700 MB decimales), aviso 70 % y crítico 85 %.  
 **Storage verificado el 2026-11-12:** bucket `materials` privado y límite individual 50 MiB. La lectura de `storage.objects` encontró un objeto cuyo tamaño sumaba 0 bytes; no reutilizar ese número como consumo actual sin una consulta nueva. La RPC de cuota se probó con rol `authenticated` y requiere miembro activo.  
@@ -420,3 +420,11 @@ La inspección de Supabase encontró la publicación `supabase_realtime` sin tab
 - El guard usa `metadata.size` medido por Storage al completar. `bandabase_upload_size` del cliente es solo una pista para el rechazo previo. Advisory xact lock serializa chequeos concurrentes.
 - Pruebas aisladas cubren preflight, inserts, reemplazos, límite exacto, eliminación, tamaños ausentes, RPC solo para integrantes activos y dos subidas simultáneas. No se aplica migración a producción desde la PR.
 - PR #157 (preparación OPFS) y PR #159 (cuota Storage) quedaron fusionadas en main. CI y Pages pasaron. La migración se aplicó y quedó registrada como `20261112204157`; la RPC de estado se verificó con el rol authenticated. El consumo actual en storage.objects es 0 bytes (un objeto de 0 bytes). No bloquea service_role, Dashboard/Studio ni proyectos adicionales creados fuera de BandaBase. La prueba audible con pistas reales en PC/Android sigue siendo una validación física, no sustituida por CI.
+
+
+## 2026-12-30 — Agrupación del catálogo por color
+
+- La rama `feat/sort-song-catalog-by-color-20261230` incorpora una ordenación de presentación en el catálogo: primero color ascendente, luego título ascendente dentro del mismo color; las canciones sin color quedan al final.
+- El filtrado y la búsqueda se ejecutan antes de ordenar. La operación trabaja sobre una copia y no altera `allSongs`, ni modifica datos de Supabase.
+- Se agrega una regresión unitaria para grupos contiguos, títulos dentro del grupo, colores equivalentes con distinta capitalización, registros sin color y ausencia de mutación de la lista de entrada.
+- Estado al registrar esta entrada: cambio candidato, PR pendiente de creación/revisión; CI y Pages del cambio nuevo pendientes.

@@ -3815,6 +3815,11 @@ assert.match(catalogViewSource, /song-card-intensity-number/);
 assert.match(catalogFormsSource, /fieldIds\.intensity/);
 assert.match(catalogDataSource, /intensity/);
 assert.match(catalogControllerSource, /intensity,/);
+assert.match(
+  catalogControllerSource,
+  /sortSongsByColor\(getFilteredSongs\(\)\)/,
+  "El catálogo debe ordenar por color después de aplicar los filtros."
+);
 assert.match(catalogDetailSource, /detailIntensity[\s\S]*song\.intensity/);
 
 const catalogFractionalRpcStart = catalogBpmIntensityMigration.indexOf(
@@ -3843,7 +3848,7 @@ const catalogFilterContext = {
   }
 };
 vm.runInNewContext(
-  catalogFiltersSource + "\nglobalThis.__testFilterSongs = filterSongs;",
+  catalogFiltersSource + "\nglobalThis.__testFilterSongs = filterSongs;\nglobalThis.__testSortSongsByColor = sortSongsByColor;,
   catalogFilterContext
 );
 const normalizeCatalogSearchText = value => String(value ?? "")
@@ -3897,4 +3902,31 @@ assert.equal(
   ).length,
   0,
   "Song search should exclude items that do not match."
+);
+
+
+// Song catalogue ordering groups equal colors, sorts titles within each group,
+// puts songs without a color last, and does not mutate the filtered input.
+const catalogColorSortFixture = [
+  { name: "Sin color B", color: null },
+  { name: "Azul B", color: "#3498DB" },
+  { name: "Verde A", color: "#2ECC71" },
+  { name: "Azul A", color: "#3498db" },
+  { name: "Rojo", color: "#E74C3C" },
+  { name: "Sin color A", color: "   " }
+];
+const catalogColorSortOriginal = catalogColorSortFixture.map(song => song.name);
+const catalogColorSortedNames = Array.from(
+  catalogFilterContext.__testSortSongsByColor(catalogColorSortFixture),
+  song => song.name
+);
+assert.deepEqual(
+  catalogColorSortedNames,
+  ["Verde A", "Azul A", "Azul B", "Rojo", "Sin color A", "Sin color B"],
+  "Las canciones deben quedar agrupadas por color, con título ascendente y sin color al final."
+);
+assert.deepEqual(
+  catalogColorSortFixture.map(song => song.name),
+  catalogColorSortOriginal,
+  "La ordenación no debe mutar la lista de canciones original."
 );

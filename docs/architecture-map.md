@@ -1,12 +1,12 @@
 # Mapa de arquitectura de BandaBase
 
-**Última actualización documental del mapa:** 2026-12-28. El inventario base de módulos se levantó inicialmente sobre PR #136 (2026-11-03), con evoluciones integradas hasta PR #163 (2026-12-28). HEAD de `main` verificado: `d33173808819307e1fc5570688719e759851b496`. Este mapa explica los acoplamientos conocidos; no reemplaza revisar el código y `index.html` del SHA de trabajo. Los archivos de migración nuevos deben coincidir por prefijo con las versiones aplicadas en Supabase.
+**Última actualización documental del mapa:** 2026-12-30. El inventario base de módulos se levantó inicialmente sobre PR #136 (2026-11-03), con evoluciones integradas hasta PR #165 (2026-12-29). HEAD de `main` verificado al iniciar esta tarea: `51e76426a58c6cc167e4b9121175d13255198b34`. Este mapa explica los acoplamientos conocidos; no reemplaza revisar el código y `index.html` del SHA de trabajo. Los archivos de migración nuevos deben coincidir por prefijo con las versiones aplicadas en Supabase.
 
 ## 1. Arquitectura a alto nivel
 
 - index.html contiene la estructura de pantallas, formularios y etiquetas script. En Canciones aloja el buscador, los filtros y los formularios opcionales de alta/edición.
 - src/styles.css contiene el diseño visual y los estados responsive; la barra de búsqueda/filtros de Canciones es sticky debajo de la cabecera.
-- src/songs-filters.js combina los filtros múltiples con búsqueda normalizada por título, artista, género, cantante, BPM, métrica e intensidad.
+- src/songs-filters.js combina los filtros múltiples con búsqueda normalizada por título, artista, género, cantante, BPM, métrica e intensidad; también ordena el resultado filtrado por color y título, dejando las canciones sin color al final.
 - src/songs-forms.js y src/songs-data.js leen, validan, seleccionan y persisten intensidad; src/songs-view.js presenta el número junto al color.
 - src/materials-view.js controla el reproductor por adjunto; el volumen individual usa `HTMLMediaElement.volume` y preferencias localStorage separadas por usuario/adjunto, sin procesamiento de audio ni ganancia global.
 - src/app-auth.js limpia el estado de la sesión y debe dejar cerrado el formulario de nueva canción; no debe revelar formularios al restaurar la sesión persistida.
@@ -53,7 +53,7 @@ La lista exacta y el orden final deben leerse directamente de index.html antes d
 - songs-data.js: normalización de géneros, lecturas y operaciones de escritura sobre songs, papelera y estado de repertorio.
 - songs-singers.js: relación normalizada song_singers y RPC replace_song_singers.
 - songs-view.js: tarjetas de canciones.
-- songs-filters.js: filtros múltiples de género, artista, cantante, color u otros atributos.
+- songs-filters.js: búsqueda, filtros múltiples y ordenación del catálogo por color (título ascendente dentro de cada grupo; canciones sin color al final).
 - songs-color.js: selector de colores y filtro por color.
 - songs-forms.js: lectura y normalización de formularios para crear/editar canciones y cantantes.
 - songs-controller.js: carga de catálogo, control de filtros, creación, listas asociadas y coordinación de UI.

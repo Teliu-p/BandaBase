@@ -386,3 +386,35 @@ function filterSongs(
     }
   );
 }
+
+
+function sortSongsByColor(songs) {
+  return (songs || []).slice().sort((left, right) => {
+    const leftColor = String(left?.color ?? "").trim();
+    const rightColor = String(right?.color ?? "").trim();
+
+    if (!leftColor && rightColor) {
+      return 1;
+    }
+
+    if (leftColor && !rightColor) {
+      return -1;
+    }
+
+    const colorOrder = leftColor.localeCompare(
+      rightColor,
+      "en",
+      { sensitivity: "base" }
+    );
+
+    if (colorOrder !== 0) {
+      return colorOrder;
+    }
+
+    return String(left?.name ?? "").localeCompare(
+      String(right?.name ?? ""),
+      "es",
+      { sensitivity: "base" }
+    );
+  });
+}
