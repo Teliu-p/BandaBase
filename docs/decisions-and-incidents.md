@@ -410,3 +410,12 @@ Registrar fecha, síntoma visible, causa raíz confirmada (o marcarla como hipó
 - Decisión: aplicar primero búsqueda y filtros; ordenar luego por prioridad de género. Dentro de cada género, mantener los grupos de color contiguos y títulos en español ascendentes dentro del color. Los géneros desconocidos van después, alfabéticamente, y las canciones sin género al final.
 - Si una canción tiene varios géneros de la secuencia, se ubica una sola vez bajo el primero según esa prioridad. La ordenación trabaja sobre una copia y no modifica `allSongs` ni filas de Supabase.
 - La normalización ignora mayúsculas/minúsculas, acentos y espacios alrededor de `/`, para que `Gospel/Soul/Funk` y `Gospel / Soul / Funk` coincidan. La cobertura verifica prioridad completa, normalización, multi-género, colores, títulos, desconocidos, sin género y ausencia de mutación de la lista de entrada.
+
+
+## 2026-12-30 — Prioridad de intensidad antes del color en el catálogo
+
+- Aclaración del usuario: la cadena de prioridad del catálogo debe ser género → intensidad → color. El título permanece como desempate dentro de un mismo grupo.
+- La intensidad válida es ascendente (1 a 5); las canciones sin intensidad válida se agrupan después de las que sí tienen valor dentro del mismo género.
+- El color pasa a ser el tercer criterio; los registros sin color quedan después de los colores definidos para esa combinación de género/intensidad.
+- Se conservan la prioridad fija de géneros, la búsqueda/filtros previos al ordenamiento y la no mutación de `allSongs`. No se modifican datos ni esquema de Supabase.
+- La regresión combina géneros, intensidades presentes/ausentes, colores presentes/ausentes, título, género múltiple y géneros desconocidos para validar la cadena completa.
