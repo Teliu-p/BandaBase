@@ -39,6 +39,9 @@ BandaBase organiza el trabajo musical de una banda de iglesia: catálogo, prepar
 - La visibilidad pública de los nombres/estados de los que se anotan y de la lista final debe ser consistente con la experiencia acordada.
 - Los responsables de lista deben administrarse explícitamente, y las operaciones de participantes/cupos deben conservar integridad y no permitir cambios de campos ajenos al permiso otorgado.
 - Repertorio se sincroniza automáticamente desde listas activas.
+- Cada canción incluida en una Lista puede registrar uno o varios cantantes que realmente la interpretaron en esa fecha. El registro pertenece a la ocurrencia de la canción en esa Lista, no a la ficha general del catálogo.
+- La Lista muestra por separado los cantantes de esa interpretación y los cantantes habituales de la ficha. Se conserva un snapshot del nombre, aunque después cambie el perfil o el integrante deje la banda.
+- Solo quien creó la Lista o un administrador puede modificar los cantantes de sus canciones. Solo se pueden agregar integrantes activos de la misma banda; un cantante histórico ya registrado puede permanecer o quitarse aunque luego quede inactivo.
 
 ## 5. Propuestas y votaciones
 

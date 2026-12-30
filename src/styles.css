@@ -1121,6 +1121,41 @@
       color: var(--text);
     }
 
+    .list-song-singer-editor {
+      margin-top: 9px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .list-song-singer-editor summary {
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      width: fit-content;
+    }
+
+    .list-song-singer-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 6px 12px;
+      margin: 8px 0 10px;
+    }
+
+    .list-song-singer-option {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      font-size: 13px;
+    }
+
+    .list-song-singer-option input {
+      flex: 0 0 auto;
+      width: auto;
+      margin: 0;
+    }
+
     .list-repertoire-empty {
       color: var(--muted);
       line-height: 1.45;

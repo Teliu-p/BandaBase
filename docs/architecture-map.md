@@ -77,9 +77,9 @@ La lista exacta y el orden final deben leerse directamente de index.html antes d
 
 ### Listas, propuestas y administración
 
-- lists-data.js: CRUD de listas, elementos/participantes, responsables y RPC replace_band_list_items.
+- lists-data.js: CRUD de listas, elementos/participantes, responsables, cantantes por ocurrencia y RPCs replace_band_list_items / replace_band_list_item_singers. La relación band_list_item_singers conserva el UUID del integrante y un snapshot histórico del nombre.
 - lists-form.js: formulario y selector de responsables de listas.
-- lists-view.js: renderizado, cupos, participación, confirmación, carga/guardado y sincronización visual del repertorio.
+- lists-view.js: renderizado, cupos, participación, confirmación, asignación de cantantes reales por canción/Lista y sincronización visual del repertorio.
 - proposals-data.js: propuestas, opciones, votos, adjuntos/bloques, estados y RPCs de votos/contenido.
 - proposals-content.js: editor de contenido mixto de propuestas.
 - proposals-form-ui.js: formulario de propuesta y lógica de opciones.
@@ -104,7 +104,7 @@ app-auth.js lee sesión y escucha auth state changes → handleAuthSession → i
 
 ### Listas y repertorio
 
-lists-view.js coordina UI con lists-data.js. public.band_list_items registra canciones y participantes; band_list_managers permite responsables por lista. El campo songs.in_repertoire se sincroniza desde listas activas en la base mediante triggers; no tratarlo como un checkbox manual. Las operaciones de reemplazo de colecciones usan RPC atómicas en algunos flujos; respetar las RPC existentes.
+lists-view.js coordina UI con lists-data.js. public.band_list_items registra canciones y participantes; band_list_managers permite responsables por lista; public.band_list_item_singers registra uno o varios intérpretes reales por ocurrencia de canción, con UUID de integrante y snapshot histórico del nombre. La lectura usa RLS de integrantes de la banda; la escritura se realiza mediante replace_band_list_item_singers (SECURITY INVOKER), con INSERT/DELETE protegidos por RLS y trigger de snapshot. Solo creador/admin de la Lista puede editar. Los cantantes históricos inactivos se conservan y pueden quitarse, pero no asignarse de nuevo. La tabla se publica en supabase_realtime y refresca el dominio lists. El campo songs.in_repertoire se sincroniza desde listas activas en la base mediante triggers; no tratarlo como un checkbox manual. Las operaciones de reemplazo de colecciones usan RPC atómicas; respetar las RPC existentes.
 
 ### Materiales y adjuntos
 
@@ -244,3 +244,10 @@ Las cuatro RPC usan SECURITY INVOKER y EXECUTE se concede a authenticated, no a 
 - Límite inicial: 700.000.000 bytes (700 MB decimales), advertencia 70 %, crítico 85 %. Abarca todos los buckets del proyecto. No protege operaciones privilegiadas con service_role ni nuevos proyectos agregados manualmente a la organización.
 - `storage.objects` se consulta en solo lectura; nunca se modifican sus filas directamente. Las operaciones siguen pasando por Storage API.
 - Migración aplicada en producción y registrada como `20261112204157`. CI de PR/main pasó; la consulta de cuota se verificó con el rol `authenticated`. El asesor de seguridad deja un WARN intencional por la RPC `SECURITY DEFINER`, limitada a integrantes activos y con `search_path` vacío y RLS desactivado solo dentro de la función.
+
+
+### Historial de intérpretes en Listas
+
+- Cada item de canción en band_list_items puede tener varias filas relacionadas en band_list_item_singers. singer_user_id permite estadísticas por integrante; singer_name se captura al asignar y no se actualiza cuando cambia el perfil.
+- replace_band_list_item_singers(uuid, uuid[]) es SECURITY INVOKER. RLS limita SELECT a integrantes de banda y INSERT/DELETE al creador/admin de la Lista; un trigger valida la canción padre y reescribe el nombre enviado por el navegador a partir del perfil confiable.
+- No se concede UPDATE directo ni acceso a anon/PUBLIC. Los registros se eliminan en cascada al quitar la canción de la Lista y la tabla se incluye en supabase_realtime.

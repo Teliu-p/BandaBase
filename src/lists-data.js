@@ -185,6 +185,37 @@ async function deleteBandLists(
 }
 
 
+const BAND_LIST_ITEM_SINGER_COLUMNS = `
+  id,
+  list_item_id,
+  singer_user_id,
+  singer_name,
+  created_at
+`;
+
+
+async function getBandListItemSingersByItemIds(supabaseClient, listItemIds) {
+  if (!listItemIds.length) return { data: [], error: null };
+
+  return await supabaseClient
+    .from("band_list_item_singers")
+    .select(BAND_LIST_ITEM_SINGER_COLUMNS)
+    .in("list_item_id", listItemIds)
+    .order("created_at", { ascending: true });
+}
+
+
+async function replaceBandListItemSingers(supabaseClient, listItemId, singerUserIds) {
+  return await supabaseClient.rpc(
+    "replace_band_list_item_singers",
+    {
+      p_list_item_id: listItemId,
+      p_singer_user_ids: [...new Set((singerUserIds || []).filter(Boolean))]
+    }
+  );
+}
+
+
 const BAND_LIST_MANAGER_COLUMNS = `
   id,
   list_id,
