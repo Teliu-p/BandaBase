@@ -318,7 +318,7 @@ function renderSongs() {
     );
 
   const songs =
-    sortSongsByColor(getFilteredSongs());
+    sortSongsByGenre(getFilteredSongs());
 
   const compact =
     localStorage.getItem(
