@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 const root = resolve(".");
 const sqlFiles = [
   "tests/db/list_song_singers_fixture.sql",
-  "supabase/migrations/20261230071245_add_list_song_singers.sql",
+  "supabase/migrations/20261230072513_add_list_song_singers.sql",
   "tests/db/list_song_singers_behavior.sql"
 ];
 
