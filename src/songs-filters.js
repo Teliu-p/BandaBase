@@ -439,6 +439,43 @@ function getSongGenreSortInfo(song) {
   };
 }
 
+function getSongIntensitySortValue(song) {
+  const rawIntensity = song?.intensity;
+
+  if (
+    rawIntensity === null ||
+    rawIntensity === undefined ||
+    String(rawIntensity).trim() === ""
+  ) {
+    return null;
+  }
+
+  const intensity = Number(rawIntensity);
+
+  return Number.isInteger(intensity) && intensity >= 1 && intensity <= 5
+    ? intensity
+    : null;
+}
+
+function compareSongIntensities(left, right) {
+  const leftIntensity = getSongIntensitySortValue(left);
+  const rightIntensity = getSongIntensitySortValue(right);
+
+  if (leftIntensity === null && rightIntensity !== null) {
+    return 1;
+  }
+
+  if (leftIntensity !== null && rightIntensity === null) {
+    return -1;
+  }
+
+  if (leftIntensity === null && rightIntensity === null) {
+    return 0;
+  }
+
+  return leftIntensity - rightIntensity;
+}
+
 function compareSongColors(left, right) {
   const leftColor = String(left?.color ?? "").trim();
   const rightColor = String(right?.color ?? "").trim();
@@ -458,7 +495,7 @@ function compareSongColors(left, right) {
   );
 }
 
-function sortSongsByGenre(songs) {
+function sortSongsByGenreIntensityAndColor(songs) {
   return (songs || [])
     .map(song => ({
       song,
@@ -479,6 +516,12 @@ function sortSongsByGenre(songs) {
         if (genreLabelOrder !== 0) {
           return genreLabelOrder;
         }
+      }
+
+      const intensityOrder = compareSongIntensities(left.song, right.song);
+
+      if (intensityOrder !== 0) {
+        return intensityOrder;
       }
 
       const colorOrder = compareSongColors(left.song, right.song);
