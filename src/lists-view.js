@@ -716,7 +716,6 @@ function renderBandListDetailContent(
   items
 ) {
   const content = document.getElementById("listDetailContent");
-  const repertoire = getListSongs(list.id);
   const songsById = Object.fromEntries(
     (allSongs || []).map(song => [song.id, song])
   );

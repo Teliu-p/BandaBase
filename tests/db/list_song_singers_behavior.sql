@@ -93,6 +93,18 @@ BEGIN
 END;
 $permissions$;
 
+-- A member of another band cannot read this band's singer history.
+SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000014',true);
+DO $isolation$
+DECLARE v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count FROM public.band_list_item_singers;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'FAIL: a member from another band read singer history.';
+  END IF;
+END;
+$isolation$;
+
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000011',true);
 INSERT INTO public.band_list_item_singers (list_item_id,singer_user_id,singer_name)
 VALUES ('00000000-0000-4000-8000-000000000033',
