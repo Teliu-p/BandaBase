@@ -419,3 +419,6 @@ Registrar fecha, síntoma visible, causa raíz confirmada (o marcarla como hipó
 - El color pasa a ser el tercer criterio; los registros sin color quedan después de los colores definidos para esa combinación de género/intensidad.
 - Se conservan la prioridad fija de géneros, la búsqueda/filtros previos al ordenamiento y la no mutación de `allSongs`. No se modifican datos ni esquema de Supabase.
 - La regresión combina géneros, intensidades presentes/ausentes, colores presentes/ausentes, título, género múltiple y géneros desconocidos para validar la cadena completa.
+
+
+- **Integración PR #168:** la prioridad género → intensidad → color → título quedó integrada en `ff86c2139ee66716a7f6fc9ce13feafc9c8b00bb`. Tests post-merge [52693407519](https://github.com/Teliu-p/BandaBase/actions/runs/52693407519) y Pages [52693405845](https://github.com/Teliu-p/BandaBase/actions/runs/52693405845) fueron exitosos; no hubo cambios de datos ni esquema de Supabase.

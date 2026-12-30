@@ -1,9 +1,9 @@
 # Estado técnico actual de BandaBase
 
 **Fotografía vigente actualizada:** 2026-12-30 (Argentina).  
-**HEAD real de `main` verificado al iniciar este trabajo:** `b9b1ec428edc13b7057c3cb008e2e7c769b6f866` — [commit](https://github.com/Teliu-p/BandaBase/commit/b9b1ec428edc13b7057c3cb008e2e7c769b6f866).  
-**Último cambio funcional integrado:** PR [#167](https://github.com/Teliu-p/BandaBase/pull/167), integrada como `b9b1ec428edc13b7057c3cb008e2e7c769b6f866`; Tests post-merge [52692483555](https://github.com/Teliu-p/BandaBase/actions/runs/52692483555) y Pages [52692482681](https://github.com/Teliu-p/BandaBase/actions/runs/52692482681) finalizaron correctamente.  
-**Cambio candidato:** completar el orden del catálogo con la cadena género → intensidad → color → título.  
+**HEAD real de `main` verificado al iniciar este trabajo:** `ff86c2139ee66716a7f6fc9ce13feafc9c8b00bb` — [commit](https://github.com/Teliu-p/BandaBase/commit/ff86c2139ee66716a7f6fc9ce13feafc9c8b00bb).  
+**Último cambio funcional integrado:** PR [#168](https://github.com/Teliu-p/BandaBase/pull/168), integrada como `ff86c2139ee66716a7f6fc9ce13feafc9c8b00bb`; Tests post-merge [52693407519](https://github.com/Teliu-p/BandaBase/actions/runs/52693407519) y Pages [52693405845](https://github.com/Teliu-p/BandaBase/actions/runs/52693405845) finalizaron correctamente.  
+**Orden del catálogo:** integrado en PR #168; cadena género → intensidad → color → título, sin cambios en datos ni esquema.  
 **Supabase:** proyecto `evuwcikuxptrgzdzejov`, región `sa-east-1`, PostgreSQL 17 (estado de salud consultado selectivamente; no equivale a una auditoría integral).  
 **Migración remota más reciente aplicada en este trabajo:** `20261228233424_add_song_intensity_and_fix_fractional_bpm`. La función `public.save_song_with_singers` convierte BPM actual y original a `numeric(5,2)`; la columna `songs.intensity` es opcional `smallint` (1–5) con grants por columna para `authenticated`. La migración no modifica filas existentes ni políticas RLS.  
 **Causa raíz del error BPM:** un log PostgreSQL del 2026-12-28 registró `invalid input syntax for type integer: "71.03"` en el cast interno de `save_song_with_singers`; las columnas ya eran `numeric(5,2)`.  
@@ -433,3 +433,11 @@ La inspección de Supabase encontró la publicación `supabase_realtime` sin tab
 - Se integró el orden de los géneros solicitados, conservando color y título como criterios secundarios. Commit `b9b1ec428edc13b7057c3cb008e2e7c769b6f866`.
 - Tests post-merge y Pages finalizaron correctamente: [Tests 52692483555](https://github.com/Teliu-p/BandaBase/actions/runs/52692483555) · [Pages 52692482681](https://github.com/Teliu-p/BandaBase/actions/runs/52692482681).
 - La aclaración posterior del usuario establece la prioridad completa género → intensidad → color → título; su ajuste está en preparación.
+
+
+## 2026-12-30 — Orden del catálogo por género, intensidad y color (PR #168)
+
+- La ordenación quedó integrada y publicada en `ff86c2139ee66716a7f6fc9ce13feafc9c8b00bb`.
+- Prioridad aplicada: género (secuencia acordada) → intensidad válida ascendente 1–5 (sin valor al final) → color (sin color al final) → título ascendente.
+- Tests post-merge [52693407519](https://github.com/Teliu-p/BandaBase/actions/runs/52693407519) y Pages [52693405845](https://github.com/Teliu-p/BandaBase/actions/runs/52693405845) terminaron correctamente para el mismo SHA.
+- No se modificaron canciones, datos ni esquema de Supabase.
