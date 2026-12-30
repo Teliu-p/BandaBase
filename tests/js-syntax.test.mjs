@@ -3817,8 +3817,8 @@ assert.match(catalogDataSource, /intensity/);
 assert.match(catalogControllerSource, /intensity,/);
 assert.match(
   catalogControllerSource,
-  /sortSongsByGenre\(getFilteredSongs\(\)\)/,
-  "El catálogo debe ordenar por género después de aplicar los filtros."
+  /sortSongsByGenreIntensityAndColor\(getFilteredSongs\(\)\)/,
+  "El catálogo debe ordenar por género, intensidad y color después de aplicar los filtros."
 );
 assert.match(catalogDetailSource, /detailIntensity[\s\S]*song\.intensity/);
 
@@ -3848,7 +3848,7 @@ const catalogFilterContext = {
   }
 };
 vm.runInNewContext(
-  catalogFiltersSource + "\nglobalThis.__testFilterSongs = filterSongs;\nglobalThis.__testSortSongsByGenre = sortSongsByGenre;",
+  catalogFiltersSource + "\nglobalThis.__testFilterSongs = filterSongs;\nglobalThis.__testSortSongsByGenreIntensityAndColor = sortSongsByGenreIntensityAndColor;",
   catalogFilterContext
 );
 const normalizeCatalogSearchText = value => String(value ?? "")
@@ -3905,38 +3905,51 @@ assert.equal(
 );
 
 
-// Song catalogue ordering follows the user's genre priority, keeps color groups
-// together within each genre, sorts titles within each color, and places unknown
-// genres and songs without a genre after the configured categories.
+// Song catalogue ordering uses the complete priority chain:
+// genre -> intensity (1..5, unassigned last) -> color -> title.
 const catalogGenreSortFixture = [
-  { name: "Bolero", genre: "Boleros", color: "#E74C3C" },
-  { name: "Balada B", genre: "Baladas", color: "#3498DB" },
-  { name: "Worship", genre: "Worship", color: "#E74C3C" },
-  { name: "Pop B", genre: "Pop Rock", color: "#3498DB" },
-  { name: "Gospel", genre: " gospel / soul / funk ", color: "#E74C3C" },
-  { name: "Reggaeton", genre: "Reggaeton", color: "#E74C3C" },
-  { name: "Coritos menores", genre: "Coritos Menores", color: "#E74C3C" },
-  { name: "Coritos mayores", genre: "Coritos Mayores", color: "#E74C3C" },
-  { name: "Himno", genre: "Himnos", color: "#E74C3C" },
-  { name: "Balada A", genre: "Baladas", color: "#3498db" },
-  { name: "Pop A", genre: "Pop Rock", color: "#3498db" },
-  { name: "Pop C", genre: ["Boleros", "POP ROCK"], color: "#2ECC71" },
-  { name: "Pop sin color", genre: "Pop Rock", color: null },
-  { name: "Rock alternativo", genre: "Rock alternativo", color: "#2ECC71" },
-  { name: "Sin género", genre: null, color: "#2ECC71" }
+  { name: "Bolero", genre: "Boleros", intensity: 4, color: "#E74C3C" },
+  { name: "Balada B", genre: "Baladas", intensity: 2, color: "#3498DB" },
+  { name: "Worship", genre: "Worship", intensity: 1, color: "#E74C3C" },
+  { name: "Pop intensidad 3 azul", genre: "Pop Rock", intensity: 3, color: "#3498DB" },
+  { name: "Gospel", genre: " gospel / soul / funk ", intensity: 2, color: "#E74C3C" },
+  { name: "Reggaeton", genre: "Reggaeton", intensity: 1, color: "#E74C3C" },
+  { name: "Coritos menores", genre: "Coritos Menores", intensity: 5, color: "#E74C3C" },
+  { name: "Coritos mayores", genre: "Coritos Mayores", intensity: 2, color: "#E74C3C" },
+  { name: "Himno", genre: "Himnos", intensity: 1, color: "#E74C3C" },
+  { name: "Balada A", genre: "Baladas", intensity: 2, color: "#3498db" },
+  { name: "Pop intensidad 3 verde", genre: "Pop Rock", intensity: 3, color: "#2ECC71" },
+  { name: "Pop intensidad 1 rojo", genre: "Pop Rock", intensity: 1, color: "#E74C3C" },
+  { name: "Pop intensidad 1 verde B", genre: "Pop Rock", intensity: 1, color: "#2ECC71" },
+  { name: "Pop intensidad 1 verde A", genre: "Pop Rock", intensity: 1, color: "#2ecc71" },
+  { name: "Pop intensidad 1 sin color", genre: "Pop Rock", intensity: 1, color: null },
+  { name: "Pop intensidad 3 rojo", genre: "Pop Rock", intensity: 3, color: "#E74C3C" },
+  { name: "Pop sin intensidad", genre: "Pop Rock", intensity: null, color: "#3498DB" },
+  { name: "Pop intensidad 4", genre: "Pop Rock", intensity: 4, color: "#8E44AD" },
+  { name: "Pop intensidad 5", genre: "Pop Rock", intensity: 5, color: "#C445B5" },
+  { name: "Pop multigénero", genre: ["Boleros", "POP ROCK"], intensity: 2, color: "#3498DB" },
+  { name: "Rock alternativo", genre: "Rock alternativo", intensity: 3, color: "#2ECC71" },
+  { name: "Sin género", genre: null, intensity: 1, color: "#2ECC71" }
 ];
 const catalogGenreSortOriginal = catalogGenreSortFixture.map(song => song.name);
 const catalogGenreSortedNames = Array.from(
-  catalogFilterContext.__testSortSongsByGenre(catalogGenreSortFixture),
+  catalogFilterContext.__testSortSongsByGenreIntensityAndColor(catalogGenreSortFixture),
   song => song.name
 );
 assert.deepEqual(
   catalogGenreSortedNames,
   [
-    "Pop C",
-    "Pop A",
-    "Pop B",
-    "Pop sin color",
+    "Pop intensidad 1 verde A",
+    "Pop intensidad 1 verde B",
+    "Pop intensidad 1 rojo",
+    "Pop intensidad 1 sin color",
+    "Pop multigénero",
+    "Pop intensidad 3 verde",
+    "Pop intensidad 3 azul",
+    "Pop intensidad 3 rojo",
+    "Pop intensidad 4",
+    "Pop intensidad 5",
+    "Pop sin intensidad",
     "Gospel",
     "Reggaeton",
     "Coritos menores",
@@ -3949,7 +3962,7 @@ assert.deepEqual(
     "Rock alternativo",
     "Sin género"
   ],
-  "Las canciones deben respetar el orden de géneros, mantener grupos de color y títulos y dejar los géneros desconocidos/sin género al final."
+  "El catálogo debe ordenar por género, luego intensidad 1-5 (vacía al final), después color y finalmente título."
 );
 assert.deepEqual(
   catalogGenreSortFixture.map(song => song.name),
