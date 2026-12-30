@@ -18,7 +18,7 @@ CREATE INDEX band_list_item_singers_user_created_idx
 
 ALTER TABLE public.band_list_item_singers ENABLE ROW LEVEL SECURITY;
 
-REVOKE ALL ON TABLE public.band_list_item_singers FROM PUBLIC, anon;
+REVOKE ALL ON TABLE public.band_list_item_singers FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, DELETE
   ON TABLE public.band_list_item_singers TO authenticated;
 
