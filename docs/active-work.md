@@ -3,8 +3,8 @@
 **Corte:** 2026-12-30 (Argentina).  
 **Repositorio:** [Teliu-p/BandaBase](https://github.com/Teliu-p/BandaBase)  
 **Rama integrada:** `main`  
-**HEAD de `main` verificado antes de PR #172:** `fd5e496e8856fa7d8546aca656af00a4e2208cb5` — [commit](https://github.com/Teliu-p/BandaBase/commit/fd5e496e8856fa7d8546aca656af00a4e2208cb5). Tests [52703923094](https://github.com/Teliu-p/BandaBase/actions/runs/52703923094) y Pages [52703921566](https://github.com/Teliu-p/BandaBase/actions/runs/52703921566) exitosos en este SHA.  
-**Último cambio funcional integrado:** PR [#170](https://github.com/Teliu-p/BandaBase/pull/170), intérpretes reales por canción y fecha dentro de Listas. Tests post-merge [52703247567](https://github.com/Teliu-p/BandaBase/actions/runs/52703247567) y Pages [52703246356](https://github.com/Teliu-p/BandaBase/actions/runs/52703246356) exitosos para este SHA.  
+**HEAD de `main` verificado tras PR #172:** `adcbc430e0e3b7e593151b2faab6e0a342986e3b` — [commit](https://github.com/Teliu-p/BandaBase/commit/adcbc430e0e3b7e593151b2faab6e0a342986e3b). Tests post-merge [52831025521](https://github.com/Teliu-p/BandaBase/actions/runs/52831025521) y Pages [52831023732](https://github.com/Teliu-p/BandaBase/actions/runs/52831023732) exitosos.  
+**Último cambio funcional integrado:** PR [#172](https://github.com/Teliu-p/BandaBase/pull/172), plantel musical independiente de cuentas e intérpretes por canción/fecha. Tests post-merge [52831025521](https://github.com/Teliu-p/BandaBase/actions/runs/52831025521) y Pages [52831023732](https://github.com/Teliu-p/BandaBase/actions/runs/52831023732) exitosos para `adcbc430e0e3b7e593151b2faab6e0a342986e3b`.  
 **Historial de intérpretes:** cada canción de una Lista puede tener uno o varios intérpretes; ahora la identidad estable sale del plantel `band_people`, independiente de las cuentas `band_members`. El nombre se guarda como snapshot; la vinculación opcional con Auth no concede acceso.  
 **Estado del catálogo:** orden jerárquico género → intensidad → color → título integrado y publicado.  
 **Aplicación:** https://teliu-p.github.io/BandaBase/  
@@ -17,7 +17,7 @@
 
 - Migración remota `20261230200701_add_manual_band_people_roster` aplicada y registrada. Crea `band_people`, separa plantel musical de cuentas de acceso y extiende `band_list_item_singers` con `band_person_id`; la vinculación de cuenta es opcional. Validación temporal en producción por rol authenticated con rollback: alta por nombre y asignación a una canción de `27/12/2026` correctas; al finalizar quedó el plantel vacío y no quedó ninguna actuación temporal.
 - Abril quedó desactivada en `band_members` sin borrar su cuenta Auth ni historial. Tu cuenta continúa como owner; Fiufiu permanece activo y no fue modificado.
-- PR candidata [#172](https://github.com/Teliu-p/BandaBase/pull/172): plantel manual en Banda, asignación por nombre en Listas y vínculo opcional a cuentas futuras. CI completa aprobada en [52830278751](https://github.com/Teliu-p/BandaBase/actions/runs/52830278751). La UI todavía no está fusionada ni desplegada.
+- PR [#172](https://github.com/Teliu-p/BandaBase/pull/172) fusionada y desplegada; el plantel manual está disponible en Banda y el selector por nombre en Listas. Tests post-merge [52831025521](https://github.com/Teliu-p/BandaBase/actions/runs/52831025521) y Pages [52831023732](https://github.com/Teliu-p/BandaBase/actions/runs/52831023732) pasaron.
 - Migraciones remotas de intérpretes por Lista aplicadas: `20261230072513_add_list_song_singers.sql` crea `band_list_item_singers`, la RPC SECURITY INVOKER y las políticas RLS; `20261230072611_harden_band_list_item_singer_privileges.sql` revoca los privilegios predeterminados del rol `authenticated` y concede explícitamente solo SELECT/INSERT/DELETE. En producción se verificó RLS habilitada, sin acceso SELECT para `anon`, sin UPDATE para `authenticated` y con Realtime activo.
 - La migración de intérpretes no modifica `songs`, `song_singers` ni las filas existentes de `band_list_items`. La lista `27/12/2026` requiere cargar manualmente el/los cantante(s) por canción; no hay backfill porque el dato no se puede inferir con seguridad.
 - La migración Supabase `20261228233424_add_song_intensity_and_fix_fractional_bpm` sigue aplicada: corrige los casts de `bpm` y `original_bpm` en `save_song_with_singers` a `numeric(5,2)`, y agrega `songs.intensity` opcional (`smallint`, 1–5).
@@ -89,10 +89,10 @@
 - Validación no sustituida por CI: prueba manual autenticada de la nueva interfaz con dos cuentas aún no realizada en este corte. La prueba SQL de PostgreSQL 17 cubrió seguridad/RLS y snapshots; Chromium ejecutó los smoke tests existentes.
 
 
-## 8. Trabajo en curso — plantel musical independiente de cuentas (PR #172)
+## 8. Último cambio integrado — plantel musical independiente de cuentas (PR #172)
 
 - Nueva tabla `band_people`: id estable, nombre, estado activo y vínculo opcional `linked_user_id`. No crea usuarios, no invita y no concede acceso. Solo owner/admin administra; no hay hard delete, solo desactivación.
 - En cada actuación nueva, `band_list_item_singers.band_person_id` identifica a la persona del plantel y `singer_name` conserva el nombre de esa fecha. Renombrar no reescribe el historial; futuras asignaciones usan el nombre nuevo. Vincular después con Auth no requiere rehacer actuaciones.
 - El selector de cantantes de Listas usa nombres del plantel y admite varios. Registros antiguos solo por `singer_user_id` se preservan; el RPC nuevo solo reemplaza filas con `band_person_id`.
 - Producción: migración real `20261230200701` aplicada; RLS/grants/Realtime verificados y prueba transaccional de alta/asignación revertida. La tabla `band_people` permanece vacía hasta que el usuario cargue los nombres.
-- PR [#172](https://github.com/Teliu-p/BandaBase/pull/172), rama `feat/manual-band-roster-20261230`; candidato probado `dd16f0783e9ed3c9515259abaa65bd21f6defcc9`. Tests [52830278751](https://github.com/Teliu-p/BandaBase/actions/runs/52830278751) aprobaron npm test, ESLint/no-undef, PostgreSQL 17 y Chromium. Falta fusionar y comprobar Pages del commit final.
+- PR [#172](https://github.com/Teliu-p/BandaBase/pull/172), merge SHA `adcbc430e0e3b7e593151b2faab6e0a342986e3b`; Tests post-merge [52831025521](https://github.com/Teliu-p/BandaBase/actions/runs/52831025521) y Pages [52831023732](https://github.com/Teliu-p/BandaBase/actions/runs/52831023732) exitosos. El plantel está vacío hasta que el usuario cargue nombres.
