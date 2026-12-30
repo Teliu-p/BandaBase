@@ -3985,7 +3985,7 @@ assert.match(
   /function renderBandListItemSingerEditor\(item, list\)[\s\S]*?if \(!isBandListEditor\(list\)\)/,
   "Solo el creador o administrador debe ver los controles de edición."
 );
-assert.match(listSingerViewSource, /data-save-list-song-singers/);
+assert.match(listSingerViewSource, /data-save-list-song-performers/);
 assert.match(listSingerViewSource, /Cantantes habituales:/);
 assert.match(listSingerViewSource, /assigned\.forEach\(singer => \{[\s\S]*?Integrante anterior/);
 assert.match(listSingerAuthSource, /bandListItemSingersMap = \{\};/);
