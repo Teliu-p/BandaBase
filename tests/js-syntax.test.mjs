@@ -4027,7 +4027,7 @@ const manualRosterViewSource = readFileSync(join(srcDir, "lists-view.js"), "utf8
 const manualRosterStateSource = readFileSync(join(srcDir, "app-state.js"), "utf8");
 const manualRosterRealtimeSource = readFileSync(join(srcDir, "app-realtime.js"), "utf8");
 const manualRosterAuthSource = readFileSync(join(srcDir, "app-auth.js"), "utf8");
-const manualRosterHtml = readFileSync(join(rootDir, "index.html"), "utf8");
+const manualRosterHtml = readFileSync(join(root, "index.html"), "utf8");
 
 assert.match(manualRosterDataSource, /from\("band_people"\)/);
 assert.match(manualRosterDataSource, /replace_band_list_item_performers[\s\S]*?p_band_person_ids:/);
