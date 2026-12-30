@@ -3,17 +3,21 @@
 **Corte:** 2026-12-30 (Argentina).  
 **Repositorio:** [Teliu-p/BandaBase](https://github.com/Teliu-p/BandaBase)  
 **Rama integrada:** `main`  
-**HEAD de `main` verificado tras PR #168:** `ff86c2139ee66716a7f6fc9ce13feafc9c8b00bb` — [commit](https://github.com/Teliu-p/BandaBase/commit/ff86c2139ee66716a7f6fc9ce13feafc9c8b00bb).  
-**Último cambio funcional integrado:** PR [#168](https://github.com/Teliu-p/BandaBase/pull/168), orden del catálogo por género → intensidad → color → título, integrada el 2026-12-30. Tests [52693407519](https://github.com/Teliu-p/BandaBase/actions/runs/52693407519) y Pages [52693405845](https://github.com/Teliu-p/BandaBase/actions/runs/52693405845) exitosos para `ff86c2139ee66716a7f6fc9ce13feafc9c8b00bb`.  
-**Estado de catálogo:** orden jerárquico género → intensidad → color → título integrado y publicado.  
+**HEAD de `main` verificado tras PR #170:** `75f9027880af76725f957029e8f8c60cd6c7b7d7` — [commit](https://github.com/Teliu-p/BandaBase/commit/75f9027880af76725f957029e8f8c60cd6c7b7d7).  
+**Último cambio funcional integrado:** PR [#170](https://github.com/Teliu-p/BandaBase/pull/170), intérpretes reales por canción y fecha dentro de Listas. Tests post-merge [52703247567](https://github.com/Teliu-p/BandaBase/actions/runs/52703247567) y Pages [52703246356](https://github.com/Teliu-p/BandaBase/actions/runs/52703246356) exitosos para este SHA.  
+**Historial de cantantes:** cada canción de una Lista puede tener uno o varios intérpretes de esa fecha; se conserva una copia del nombre. Es independiente de los cantantes habituales de la ficha. Creador/admin edita; integrantes de la banda consultan.  
+**Estado del catálogo:** orden jerárquico género → intensidad → color → título integrado y publicado.  
 **Aplicación:** https://teliu-p.github.io/BandaBase/  
 **Supabase project ref:** `evuwcikuxptrgzdzejov`.
+
 
 > Este archivo es un handoff breve, no una fuente independiente de verdad. En cada sesión se debe comprobar el SHA de main y actualizar esta fotografía cuando cambie el estado. La inspección de este documento no sustituye consultar GitHub ni Supabase.
 
 ## 1. Estado operativo al 2026-12-30
 
-- Migración Supabase `20261228233424_add_song_intensity_and_fix_fractional_bpm` aplicada y confirmada en el historial remoto. Corrige los casts de `bpm` y `original_bpm` en `save_song_with_singers` a `numeric(5,2)`; agrega `songs.intensity` opcional (`smallint`, 1–5) y sus permisos por columna para `authenticated`. No modifica canciones existentes ni políticas RLS.
+- Migraciones remotas de intérpretes por Lista aplicadas: `20261230072513_add_list_song_singers.sql` crea `band_list_item_singers`, la RPC SECURITY INVOKER y las políticas RLS; `20261230072611_harden_band_list_item_singer_privileges.sql` revoca los privilegios predeterminados del rol `authenticated` y concede explícitamente solo SELECT/INSERT/DELETE. En producción se verificó RLS habilitada, sin acceso SELECT para `anon`, sin UPDATE para `authenticated` y con Realtime activo.
+- La migración de intérpretes no modifica `songs`, `song_singers` ni las filas existentes de `band_list_items`. La lista `27/12/2026` requiere cargar manualmente el/los cantante(s) por canción; no hay backfill porque el dato no se puede inferir con seguridad.
+- La migración Supabase `20261228233424_add_song_intensity_and_fix_fractional_bpm` sigue aplicada: corrige los casts de `bpm` y `original_bpm` en `save_song_with_singers` a `numeric(5,2)`, y agrega `songs.intensity` opcional (`smallint`, 1–5).
 - Evidencia de causa raíz: log PostgreSQL de producción del 2026-12-28 con `invalid input syntax for type integer: "71.03"`, originado en `save_song_with_singers`; la tabla ya tenía ambos BPM como `numeric(5,2)`.
 - La interfaz de búsqueda, filtros sticky, formulario de creación cerrado, intensidad y volumen individual quedó integrada por PR #163 en `main` y desplegada mediante GitHub Pages. Test post-merge run [52410977397](https://github.com/Teliu-p/BandaBase/actions/runs/52410977397) exitoso; deploy Pages [52410975235](https://github.com/Teliu-p/BandaBase/actions/runs/52410975235) exitoso.
 - Incidencia reportada tras PR #163: el formulario Nueva canción seguía visible al recargar. Causa raíz confirmada: `clearBandabaseSessionData()` en `src/app-auth.js` quitaba `hidden` de `#createSongCard` durante la recuperación de la sesión persistida. PR #165 la corrigió y quedó integrada/desplegada; Tests [52413854141](https://github.com/Teliu-p/BandaBase/actions/runs/52413854141) y Pages [52413852517](https://github.com/Teliu-p/BandaBase/actions/runs/52413852517) exitosos.
@@ -27,7 +31,7 @@
 | PR [#159](https://github.com/Teliu-p/BandaBase/pull/159) — límite de Storage de proyecto | Fusionada en main como `7ccfb3b0e4bd7ebc629fa020cb3414d1b8b6e061` | Límite de 700.000.000 bytes, avisos 70/85 %, preflight y defensa PostgreSQL RLS restrictive. |
 | PR [#161](https://github.com/Teliu-p/BandaBase/pull/161) — alinear versión de migración | Fusionada; su merge commit es el HEAD actual | El archivo SQL ahora coincide con el tracking remoto `20261112204157`. No vuelve a ejecutar SQL. |
 
-**CI y publicación del HEAD de main al inicio de esta tarea:** Tests [52413854141](https://github.com/Teliu-p/BandaBase/actions/runs/52413854141) y Pages [52413852517](https://github.com/Teliu-p/BandaBase/actions/runs/52413852517), ambos exitosos. El cambio candidato de ordenación aún debe pasar su propia CI y despliegue.
+**CI y publicación del HEAD actual de main:** Tests [52703247567](https://github.com/Teliu-p/BandaBase/actions/runs/52703247567) y Pages [52703246356](https://github.com/Teliu-p/BandaBase/actions/runs/52703246356), ambos exitosos para `75f9027880af76725f957029e8f8c60cd6c7b7d7`.
 
 ## 2. Estado de audio — distinciones importantes
 
@@ -69,3 +73,14 @@
 - La búsqueda y los filtros se aplican antes de ordenar. Una canción con varios géneros priorizados se ubica una sola vez bajo el primero de la secuencia.
 - La ordenación no muta `allSongs` ni modifica datos/esquema de Supabase.
 - PR [#168](https://github.com/Teliu-p/BandaBase/pull/168), merge SHA `ff86c2139ee66716a7f6fc9ce13feafc9c8b00bb`. CI post-merge [52693407519](https://github.com/Teliu-p/BandaBase/actions/runs/52693407519) y Pages [52693405845](https://github.com/Teliu-p/BandaBase/actions/runs/52693405845): éxito.
+
+
+## 7. Último cambio funcional — intérpretes por canción y fecha en Listas (PR #170)
+
+- Cada ocurrencia de una canción en `band_list_items` puede tener uno o varios intérpretes en `band_list_item_singers`. Una misma canción puede registrar una persona distinta en cada Lista/fecha, sin modificar su ficha del catálogo.
+- La interfaz muestra `Cantó esta fecha` y mantiene por separado `Cantantes habituales`. El editor aparece plegado en cada canción como `Editar cantantes de esta fecha`; permite marcar varios integrantes activos de la misma banda y guardar.
+- Solo creador/admin de la Lista puede editar, coincidiendo con los permisos de edición de ítems canción. Los integrantes de la banda pueden consultar el historial. Un integrante ya asignado permanece visible por su nombre histórico aunque quede inactivo; se puede quitar, pero no volver a agregar si ya no está activo.
+- El trigger captura el nombre en el momento de la asignación desde `band_members.display_name` o `profiles.full_name`. El UUID permite estadísticas futuras. El nombre no cambia si luego se edita el perfil o el integrante deja la banda.
+- La tabla se publica en Realtime y su dominio de refresco es `lists`. La escritura usa RPC SECURITY INVOKER y RLS; no se concede UPDATE directo, ni acceso a anon/PUBLIC.
+- PR [#170](https://github.com/Teliu-p/BandaBase/pull/170), merge SHA `75f9027880af76725f957029e8f8c60cd6c7b7d7`. CI post-merge [52703247567](https://github.com/Teliu-p/BandaBase/actions/runs/52703247567) y Pages [52703246356](https://github.com/Teliu-p/BandaBase/actions/runs/52703246356) exitosos.
+- Validación no sustituida por CI: prueba manual autenticada de la nueva interfaz con dos cuentas aún no realizada en este corte. La prueba SQL de PostgreSQL 17 cubrió seguridad/RLS y snapshots; Chromium ejecutó los smoke tests existentes.
