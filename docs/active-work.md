@@ -5,7 +5,7 @@
 **Rama integrada:** `main`  
 **HEAD de `main` verificado tras PR #165:** `51e76426a58c6cc167e4b9121175d13255198b34` — [commit](https://github.com/Teliu-p/BandaBase/commit/51e76426a58c6cc167e4b9121175d13255198b34).  
 **Último cambio funcional integrado:** PR [#165](https://github.com/Teliu-p/BandaBase/pull/165), fusionada el 2026-12-29.  
-**Cambio candidato:** ordenar el catálogo por grupos de color, con títulos alfabéticos dentro de cada grupo y canciones sin color al final. Rama `feat/sort-song-catalog-by-color-20261230`.  
+**PR en revisión:** [#166](https://github.com/Teliu-p/BandaBase/pull/166) — ordenar el catálogo por grupos de color, títulos alfabéticos dentro de cada grupo y canciones sin color al final. Rama `feat/sort-song-catalog-by-color-20261230`, HEAD `5f37ea8e4d6f7df7af86d692472443ca25bff9c3`.  
 **Aplicación:** https://teliu-p.github.io/BandaBase/  
 **Supabase project ref:** `evuwcikuxptrgzdzejov`.
 
@@ -68,4 +68,4 @@
 - Rama: `feat/sort-song-catalog-by-color-20261230`, basada en `51e76426a58c6cc167e4b9121175d13255198b34`.
 - Los filtros y la búsqueda se aplican primero; el resultado se ordena por color y título. Las canciones sin color se agrupan al final.
 - La ordenación trabaja sobre una copia y no modifica datos ni el orden de `allSongs`.
-- PR/CI/Pages del cambio nuevo: pendientes al momento de este handoff.
+- PR #166 abierta sobre main; CI de Tests y Pages del nuevo cambio pendientes de confirmación.

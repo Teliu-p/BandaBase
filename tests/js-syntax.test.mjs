@@ -3848,7 +3848,7 @@ const catalogFilterContext = {
   }
 };
 vm.runInNewContext(
-  catalogFiltersSource + "\nglobalThis.__testFilterSongs = filterSongs;\nglobalThis.__testSortSongsByColor = sortSongsByColor;,
+  catalogFiltersSource + "\nglobalThis.__testFilterSongs = filterSongs;\nglobalThis.__testSortSongsByColor = sortSongsByColor;",
   catalogFilterContext
 );
 const normalizeCatalogSearchText = value => String(value ?? "")
