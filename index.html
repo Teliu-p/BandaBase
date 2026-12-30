@@ -472,13 +472,34 @@ layout: null
 
       <div class="form-card">
 
-        <h3>Integrantes</h3>
+        <h3>Usuarios con acceso</h3>
+        <p class="list-form-help">
+          Cuentas que pueden iniciar sesión en BandaBase.
+        </p>
 
         <div
           id="membersList"
           class="member-list"
         ></div>
 
+      </div>
+
+      <div class="form-card band-people-card">
+        <h3>Plantel musical para las Listas</h3>
+        <p class="list-form-help">
+          Anotá los nombres de quienes forman parte de la banda. No necesitan una cuenta para aparecer acá ni para asignarlos a las canciones. Más adelante podés vincular cada persona con su cuenta sin volver a cargar su historial.
+        </p>
+        <form id="bandPeopleForm" class="band-people-form">
+          <div class="form-group">
+            <label for="bandPersonName">Nombre del integrante</label>
+            <input id="bandPersonName" name="display_name" type="text"
+              maxlength="100" autocomplete="off" placeholder="Ej. Abril" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Agregar al plantel</button>
+        </form>
+        <div id="bandPeopleList" class="band-people-list" aria-live="polite">
+          <div class="member-info">Cargando plantel...</div>
+        </div>
       </div>
 
     </section>

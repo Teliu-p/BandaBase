@@ -1982,6 +1982,98 @@
       font-size: 13px;
     }
 
+    .band-people-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .band-people-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .band-person-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+    }
+
+    .band-person-row.is-inactive {
+      opacity: .72;
+    }
+
+    .band-person-main {
+      min-width: 0;
+      display: grid;
+      gap: 5px;
+    }
+
+    .band-person-name-input {
+      min-width: 0;
+      font-weight: 600;
+    }
+
+    .band-person-account,
+    .band-person-status {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .band-person-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+    }
+
+    .band-person-link {
+      grid-column: 1 / -1;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .band-person-link summary {
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .band-person-link-controls {
+      display: flex;
+      align-items: end;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .band-person-link-controls select {
+      min-width: 220px;
+      flex: 1 1 220px;
+    }
+
+    @media (max-width: 640px) {
+      .band-people-form,
+      .band-person-row {
+        grid-template-columns: 1fr;
+      }
+      .band-people-form .btn {
+        width: 100%;
+      }
+      .band-person-actions {
+        justify-content: flex-start;
+      }
+    }
+
     /* =========================
        PLACEHOLDER
     ========================= */

@@ -151,12 +151,13 @@ async function loadMembers() {
   }
 
   if (!members?.length) {
-
+    allBandMembers = [];
+    bandMemberProfilesMap = {};
     membersList.innerHTML =
       `<div class="member">
-        No hay integrantes.
+        No hay cuentas con acceso.
       </div>`;
-
+    await loadBandPeople();
     return;
   }
 
@@ -251,7 +252,245 @@ async function loadMembers() {
       })
       .join("");
 
+  await loadBandPeople();
 }
+
+
+async function loadBandPeople() {
+  if (!currentBand?.id) {
+    allBandPeople = [];
+    renderBandPeople();
+    return;
+  }
+
+  const { data, error } = await getBandPeopleByBandId(
+    supabaseClient,
+    currentBand.id
+  );
+  if (error) throw error;
+
+  allBandPeople = data || [];
+  renderBandPeople();
+  refreshBandPeopleInListEditors();
+}
+
+function refreshBandPeopleInListEditors() {
+  if (currentBandList?.id && typeof renderBandListDetailContent === "function") {
+    currentBandList =
+      currentBandLists.find(list => list.id === currentBandList.id) ||
+      currentBandList;
+    renderBandListDetailContent(
+      currentBandList,
+      getBandListItems(currentBandList.id)
+    );
+  }
+  if (typeof renderBandLists === "function") renderBandLists();
+}
+
+function renderBandPeople() {
+  const list = document.getElementById("bandPeopleList");
+  const form = document.getElementById("bandPeopleForm");
+  if (!list) return;
+
+  const canManage = Boolean(window.bandabaseIsAdmin?.());
+  form?.classList.toggle("hidden", !canManage);
+
+  if (!allBandPeople.length) {
+    list.innerHTML =
+      '<div class="member-info">Todavía no agregaste nombres al plantel.</div>';
+    return;
+  }
+
+  const linkedUserIds = new Set(
+    allBandPeople.map(person => person.linked_user_id).filter(Boolean)
+  );
+
+  list.innerHTML = allBandPeople.map(person => {
+    const linkedMember = (allBandMembers || []).find(
+      member => member.user_id === person.linked_user_id
+    );
+    const linkedName = linkedMember
+      ? linkedMember.display_name || linkedMember.profile?.full_name || "Cuenta vinculada"
+      : person.linked_user_id
+        ? "Cuenta vinculada (sin acceso activo)"
+        : "";
+
+    const accountOptions = (allBandMembers || [])
+      .filter(member =>
+        member.active &&
+        (!linkedUserIds.has(member.user_id) || member.user_id === person.linked_user_id)
+      )
+      .map(member => {
+        const name = member.display_name || member.profile?.full_name || "Sin nombre";
+        return '<option value="' + escapeHtml(member.user_id) + '">' +
+          escapeHtml(name) + '</option>';
+      })
+      .join("");
+
+    const management = canManage
+      ? '<input class="band-person-name-input" type="text" maxlength="100" required data-band-person-name="' +
+        escapeHtml(person.id) + '" value="' + escapeHtml(person.display_name) + '"' +
+        (!person.active ? " disabled" : "") + '>' +
+        '<div class="band-person-actions">' +
+          (person.active
+            ? '<button type="button" class="btn btn-subtle" data-save-band-person="' +
+              escapeHtml(person.id) + '">Guardar nombre</button>'
+            : "") +
+          '<button type="button" class="btn btn-subtle" data-toggle-band-person="' +
+            escapeHtml(person.id) + '">' +
+            (person.active ? "Desactivar" : "Reactivar") + '</button>' +
+        '</div>'
+      : '<div class="member-name">' + escapeHtml(person.display_name) + '</div>';
+
+    const linking = canManage && person.active
+      ? '<details class="band-person-link">' +
+        '<summary>' +
+          (person.linked_user_id
+            ? "Cuenta vinculada: " + escapeHtml(linkedName)
+            : "Vincular cuenta de BandaBase (opcional)") +
+        '</summary>' +
+        '<div class="band-person-link-controls">' +
+          (person.linked_user_id
+            ? '<button type="button" class="btn btn-subtle" data-unlink-band-person="' +
+              escapeHtml(person.id) + '">Desvincular cuenta</button>'
+            : '<select data-band-person-link-choice="' + escapeHtml(person.id) + '">' +
+                '<option value="">Elegir una cuenta activa…</option>' +
+                accountOptions +
+              '</select>' +
+              '<button type="button" class="btn btn-subtle" data-link-band-person="' +
+                escapeHtml(person.id) + '">Vincular</button>') +
+        '</div>' +
+      '</details>'
+      : (person.linked_user_id
+        ? '<div class="band-person-account">' + escapeHtml(linkedName) + '</div>'
+        : '<div class="band-person-account">Sin cuenta de BandaBase</div>');
+
+    return '<div class="band-person-row' + (person.active ? "" : " is-inactive") +
+      '" data-band-person-row="' + escapeHtml(person.id) + '">' +
+      '<div class="band-person-main">' +
+        management +
+        (person.active
+          ? (canManage ? "" : '<div class="band-person-status">Activo</div>')
+          : '<div class="band-person-status">Inactivo; se conserva en el historial</div>') +
+        (!canManage && linkedName
+          ? '<div class="band-person-account">' + escapeHtml(linkedName) + '</div>'
+          : "") +
+      '</div>' +
+      linking +
+    '</div>';
+  }).join("");
+}
+
+function bindBandPeopleEvents() {
+  const form = document.getElementById("bandPeopleForm");
+  const list = document.getElementById("bandPeopleList");
+
+  if (form && !form.dataset.bound) {
+    form.dataset.bound = "true";
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!currentBand?.id || !window.bandabaseIsAdmin?.()) return;
+
+      const input = document.getElementById("bandPersonName");
+      const name = input?.value.trim();
+      if (!name) {
+        showNotice("Escribí un nombre para agregar al plantel.", "error");
+        return;
+      }
+
+      const submit = form.querySelector('button[type="submit"]');
+      if (submit) submit.disabled = true;
+      try {
+        const result = await createBandPerson(supabaseClient, currentBand.id, name);
+        if (result.error) {
+          showNotice(
+            result.error.code === "23505"
+              ? "Ya hay un integrante activo con ese nombre."
+              : result.error.message,
+            "error"
+          );
+          return;
+        }
+
+        input.value = "";
+        await loadBandPeople();
+        showNotice("Integrante agregado al plantel.", "success");
+      } catch (error) {
+        showNotice(error?.message || "No se pudo agregar el integrante.", "error");
+      } finally {
+        if (submit?.isConnected) submit.disabled = false;
+      }
+    });
+  }
+
+  if (list && !list.dataset.bound) {
+    list.dataset.bound = "true";
+    list.addEventListener("click", async event => {
+      const button = event.target.closest("button");
+      if (!button || !window.bandabaseIsAdmin?.() || !currentBand?.id) return;
+
+      const personId = button.dataset.saveBandPerson ||
+        button.dataset.toggleBandPerson ||
+        button.dataset.linkBandPerson ||
+        button.dataset.unlinkBandPerson;
+      if (!personId) return;
+
+      const person = allBandPeople.find(item => item.id === personId);
+      if (!person) return;
+
+      button.disabled = true;
+      try {
+        let changes = null;
+        if (button.hasAttribute("data-save-band-person")) {
+          const row = button.closest("[data-band-person-row]");
+          const name = row?.querySelector("[data-band-person-name]")?.value.trim();
+          if (!name) {
+            showNotice("El nombre no puede quedar vacío.", "error");
+            return;
+          }
+          changes = { display_name: name };
+        } else if (button.hasAttribute("data-toggle-band-person")) {
+          changes = { active: !person.active };
+        } else if (button.hasAttribute("data-link-band-person")) {
+          const row = button.closest("[data-band-person-row]");
+          const userId = row?.querySelector("[data-band-person-link-choice]")?.value;
+          if (!userId) {
+            showNotice("Elegí una cuenta para vincular.", "error");
+            return;
+          }
+          changes = { linked_user_id: userId };
+        } else if (button.hasAttribute("data-unlink-band-person")) {
+          changes = { linked_user_id: null };
+        }
+
+        const result = await updateBandPerson(
+          supabaseClient,
+          currentBand.id,
+          personId,
+          changes
+        );
+        if (result.error) {
+          showNotice(
+            result.error.code === "23505"
+              ? "Esa cuenta ya está vinculada a otro integrante."
+              : result.error.message,
+            "error"
+          );
+          return;
+        }
+
+        await loadBandPeople();
+        showNotice("Plantel actualizado.", "success");
+      } catch (error) {
+        showNotice(error?.message || "No se pudo actualizar el plantel.", "error");
+      } finally {
+        if (button.isConnected) button.disabled = false;
+      }
+    });
+  }
+}
+
+bindBandPeopleEvents();
 
 
 function renderProfileInstrumentPicker(selected) {
