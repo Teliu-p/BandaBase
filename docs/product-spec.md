@@ -39,9 +39,11 @@ BandaBase organiza el trabajo musical de una banda de iglesia: catálogo, prepar
 - La visibilidad pública de los nombres/estados de los que se anotan y de la lista final debe ser consistente con la experiencia acordada.
 - Los responsables de lista deben administrarse explícitamente, y las operaciones de participantes/cupos deben conservar integridad y no permitir cambios de campos ajenos al permiso otorgado.
 - Repertorio se sincroniza automáticamente desde listas activas.
-- Cada canción incluida en una Lista puede registrar uno o varios cantantes que realmente la interpretaron en esa fecha. El registro pertenece a la ocurrencia de la canción en esa Lista, no a la ficha general del catálogo.
-- La Lista muestra por separado los cantantes de esa interpretación y los cantantes habituales de la ficha. Se conserva un snapshot del nombre, aunque después cambie el perfil o el integrante deje la banda.
-- Solo quien creó la Lista o un administrador puede modificar los cantantes de sus canciones. Solo se pueden agregar integrantes activos de la misma banda; un cantante histórico ya registrado puede permanecer o quitarse aunque luego quede inactivo.
+- Cada canción incluida en una Lista puede registrar uno o varios intérpretes reales para esa fecha. El dato pertenece a la ocurrencia de la canción, no a su ficha habitual del catálogo.
+- El plantel musical se mantiene en `band_people`, separado de `band_members` (cuentas con acceso). Se puede agregar a una persona escribiendo solo su nombre; no requiere usuario ni contraseña.
+- Cada actuación referencia el ID estable de una persona del plantel y conserva el nombre como snapshot de esa fecha. La interfaz mantiene separados `Cantó esta fecha` y `Cantantes habituales`.
+- Una persona del plantel puede vincularse más adelante con una cuenta activa de la misma banda. Vincularla no le concede acceso por sí solo ni altera actuaciones anteriores; sirve para relacionar el historial con esa cuenta en consultas futuras.
+- Solo owner/admin administra los nombres del plantel. Solo quien creó una Lista o un administrador modifica los intérpretes de sus canciones. Desactivar a una persona conserva sus actuaciones anteriores, pero impide asignarla a nuevas.
 
 ## 5. Propuestas y votaciones
 

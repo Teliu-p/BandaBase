@@ -14,6 +14,9 @@ $function$;
 GRANT USAGE ON SCHEMA public, auth TO authenticated, anon;
 GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated, anon;
 
+CREATE TABLE auth.users (id uuid PRIMARY KEY);
+CREATE TABLE public.bands (id uuid PRIMARY KEY, name text NOT NULL);
+
 CREATE TABLE public.band_members (
   band_id uuid NOT NULL, user_id uuid NOT NULL, active boolean NOT NULL DEFAULT true,
   role text NOT NULL DEFAULT 'member', display_name text, PRIMARY KEY (band_id,user_id)
@@ -28,7 +31,7 @@ CREATE TABLE public.band_list_items (
   item_type text NOT NULL, song_id uuid, title text NOT NULL DEFAULT 'Test song'
 );
 GRANT SELECT, UPDATE ON public.band_members, public.profiles,
-  public.band_lists, public.band_list_items TO authenticated;
+  public.band_lists, public.band_list_items, public.bands TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.is_band_member(p_band_id uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
@@ -49,6 +52,16 @@ SET search_path TO 'public', 'pg_catalog' AS $function$
 $function$;
 GRANT EXECUTE ON FUNCTION public.is_band_member(uuid),
   public.is_band_admin(uuid) TO authenticated;
+
+INSERT INTO auth.users (id) VALUES
+ ('00000000-0000-4000-8000-000000000011'),
+ ('00000000-0000-4000-8000-000000000012'),
+ ('00000000-0000-4000-8000-000000000013'),
+ ('00000000-0000-4000-8000-000000000014'),
+ ('00000000-0000-4000-8000-000000000015');
+INSERT INTO public.bands (id,name) VALUES
+ ('00000000-0000-4000-8000-000000000001','Primary Band'),
+ ('00000000-0000-4000-8000-000000000002','Other Band');
 
 INSERT INTO public.band_members (band_id,user_id,active,role,display_name) VALUES
  ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000011',true,'owner','Owner Name'),

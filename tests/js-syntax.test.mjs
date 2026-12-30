@@ -3985,9 +3985,9 @@ assert.match(
   /function renderBandListItemSingerEditor\(item, list\)[\s\S]*?if \(!isBandListEditor\(list\)\)/,
   "Solo el creador o administrador debe ver los controles de edición."
 );
-assert.match(listSingerViewSource, /data-save-list-song-singers/);
+assert.match(listSingerViewSource, /data-save-list-song-performers/);
 assert.match(listSingerViewSource, /Cantantes habituales:/);
-assert.match(listSingerViewSource, /assigned\.forEach\(singer => \{[\s\S]*?Integrante anterior/);
+assert.match(listSingerViewSource, /assigned\.filter\(singer => !singer\.band_person_id\)\.forEach\(singer => \{[\s\S]*?Integrante anterior/);
 assert.match(listSingerAuthSource, /bandListItemSingersMap = \{\};/);
 assert.match(listSingerRealtimeSource, /band_list_item_singers:\s*"lists"/);
 
@@ -4018,3 +4018,30 @@ vm.runInNewContext(
 );
 assert.equal(listSingerFormatterContext.__format({ id: "item-1" }), "Ana, &lt;b&gt;Juan&lt;/b&gt;");
 assert.equal(listSingerFormatterContext.__format({ id: "item-2" }), "Sin cantante registrado");
+
+
+// The musical roster is independent from Auth users and preserves stable IDs.
+const manualRosterDataSource = readFileSync(join(srcDir, "lists-data.js"), "utf8");
+const manualRosterBandSource = readFileSync(join(srcDir, "app-band.js"), "utf8");
+const manualRosterViewSource = readFileSync(join(srcDir, "lists-view.js"), "utf8");
+const manualRosterStateSource = readFileSync(join(srcDir, "app-state.js"), "utf8");
+const manualRosterRealtimeSource = readFileSync(join(srcDir, "app-realtime.js"), "utf8");
+const manualRosterAuthSource = readFileSync(join(srcDir, "app-auth.js"), "utf8");
+const manualRosterHtml = readFileSync(join(root, "index.html"), "utf8");
+
+assert.match(manualRosterDataSource, /from\("band_people"\)/);
+assert.match(manualRosterDataSource, /replace_band_list_item_performers[\s\S]*?p_band_person_ids:/);
+assert.match(manualRosterBandSource, /async function loadBandPeople\(\)/);
+assert.match(manualRosterBandSource, /createBandPerson\([\s\S]*?currentBand\.id[\s\S]*?name/);
+assert.match(manualRosterBandSource, /linked_user_id/);
+assert.match(manualRosterBandSource, /data-toggle-band-person/);
+assert.match(manualRosterViewSource, /singer\.band_person_id/);
+assert.match(manualRosterViewSource, /allBandPeople/);
+assert.match(manualRosterViewSource, /replaceBandListItemPerformers/);
+assert.match(manualRosterViewSource, /registro anterior/);
+assert.match(manualRosterStateSource, /let allBandPeople = \[\];/);
+assert.match(manualRosterRealtimeSource, /band_people:\s*"members"/);
+assert.match(manualRosterAuthSource, /allBandPeople = \[\];/);
+assert.match(manualRosterAuthSource, /"bandPeopleList"/);
+assert.match(manualRosterHtml, /id="bandPeopleForm"/);
+assert.match(manualRosterHtml, /Plantel musical para las Listas/);

@@ -98,6 +98,7 @@ let currentBandRole = "member";
 let allSongs = [];
 let songSingersMap = {};
 let allBandMembers = [];
+let allBandPeople = [];
 let bandMemberProfilesMap = {};
 
 let currentSong = null;

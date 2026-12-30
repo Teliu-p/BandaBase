@@ -41,7 +41,7 @@ La lista exacta y el orden final deben leerse directamente de index.html antes d
 - utils.js: parseo/formato de duración, normalización de texto, instrumentos y utilidades compartidas.
 - app-state.js: cliente Supabase y estado global; variables de usuario, banda, canciones, listas, selección y UI, además de escapeHtml y avisos.
 - app-auth.js: recuperación de sesión, escucha de cambios de Auth, iniciar/cerrar sesión y llamar a la inicialización.
-- app-band.js: banda activa, perfiles, instrumentos, integrantes y edición de perfil.
+- app-band.js: banda activa, perfiles, instrumentos, cuentas con acceso (`band_members`), plantel musical independiente (`band_people`) y edición de perfil.
 - app-shell.js: inicialización principal, carga de canción/listas y eventos para UI global.
 - app-dom.js: referencias a elementos del DOM.
 - app-navigation.js: navegación de secciones, estado de sección y vistas recientes en Inicio.
@@ -77,9 +77,9 @@ La lista exacta y el orden final deben leerse directamente de index.html antes d
 
 ### Listas, propuestas y administración
 
-- lists-data.js: CRUD de listas, elementos/participantes, responsables, cantantes por ocurrencia y RPCs replace_band_list_items / replace_band_list_item_singers. La relación band_list_item_singers conserva el UUID del integrante y un snapshot histórico del nombre.
+- lists-data.js: CRUD de listas, elementos/participantes, responsables y plantel musical (`band_people`), además de RPCs `replace_band_list_items`, `replace_band_list_item_singers` (compatibilidad con registros user-only) y `replace_band_list_item_performers`.
 - lists-form.js: formulario y selector de responsables de listas.
-- lists-view.js: renderizado, cupos, participación, confirmación, asignación de cantantes reales por canción/Lista y sincronización visual del repertorio.
+- lists-view.js: renderizado, cupos, participación, confirmación, asignación de intérpretes desde `allBandPeople` por canción/Lista y sincronización visual del repertorio. Las filas antiguas que solo tengan `singer_user_id` permanecen visibles y sin cambios.
 - proposals-data.js: propuestas, opciones, votos, adjuntos/bloques, estados y RPCs de votos/contenido.
 - proposals-content.js: editor de contenido mixto de propuestas.
 - proposals-form-ui.js: formulario de propuesta y lógica de opciones.
@@ -104,7 +104,7 @@ app-auth.js lee sesión y escucha auth state changes → handleAuthSession → i
 
 ### Listas y repertorio
 
-lists-view.js coordina UI con lists-data.js. public.band_list_items registra canciones y participantes; band_list_managers permite responsables por lista; public.band_list_item_singers registra uno o varios intérpretes reales por ocurrencia de canción, con UUID de integrante y snapshot histórico del nombre. La lectura usa RLS de integrantes de la banda; la escritura se realiza mediante replace_band_list_item_singers (SECURITY INVOKER), con REVOKE ALL previo para neutralizar los privilegios predeterminados, y luego INSERT/DELETE limitados por grants y RLS más trigger de snapshot. Solo creador/admin de la Lista puede editar. Los cantantes históricos inactivos se conservan y pueden quitarse, pero no asignarse de nuevo. La tabla se publica en supabase_realtime y refresca el dominio lists. El campo songs.in_repertoire se sincroniza desde listas activas en la base mediante triggers; no tratarlo como un checkbox manual. Las operaciones de reemplazo de colecciones usan RPC atómicas; respetar las RPC existentes.
+lists-view.js coordina UI con lists-data.js. public.band_list_items registra canciones y participantes; band_list_managers permite responsables por lista; public.band_people es el plantel musical independiente de las cuentas autenticadas de public.band_members, con nombre, estado activo y vínculo opcional a auth.users. Solo owner/admin puede crear, renombrar, vincular/desvincular y desactivar/reactivar personas; no hay hard delete. public.band_list_item_singers guarda `band_person_id` estable y `singer_name` como snapshot por fecha. La escritura nueva usa `replace_band_list_item_performers` (SECURITY INVOKER); el RPC antiguo `replace_band_list_item_singers` queda para compatibilidad user-only. RLS mantiene la lectura solo para miembros activos y la edición de cada actuación para creador/admin de la Lista. Los registros legacy con `band_person_id IS NULL` se preservan al guardar el plantel nuevo. `band_people` se publica en supabase_realtime y refresca el dominio members. El campo songs.in_repertoire se sincroniza desde listas activas en la base mediante triggers; no tratarlo como un checkbox manual. Las operaciones de reemplazo de colecciones usan RPC atómicas; respetar las RPC existentes.
 
 ### Materiales y adjuntos
 
@@ -122,11 +122,11 @@ Hay comentarios asociados a canciones y comentarios generales de banda. El conte
 
 El esquema remoto consultado incluye, como mínimo, estas tablas públicas:
 
-- Identidad: bands, profiles, band_members.
+- Identidad y acceso: bands, profiles, band_members. Plantel musical: band_people (no equivale a una cuenta ni concede acceso).
 - Canciones: songs, song_singers.
 - Materiales: materials, material_blocks, material_attachments.
 - Comentarios: comments, comment_blocks, comment_attachments.
-- Listas: band_lists, band_list_items, band_list_managers.
+- Listas: band_lists, band_list_items, band_list_managers, band_list_item_singers (incluye band_person_id).
 - Propuestas: proposals, proposal_options, proposal_votes, proposal_blocks, proposal_attachments.
 - Administración: audit_log.
 - Estructuras heredadas/otras: rehearsals, rehearsal_songs, rehearsal_roles, problems, setlists, setlist_songs, decisions y parking_lot.
@@ -246,8 +246,11 @@ Las cuatro RPC usan SECURITY INVOKER y EXECUTE se concede a authenticated, no a 
 - Migración aplicada en producción y registrada como `20261112204157`. CI de PR/main pasó; la consulta de cuota se verificó con el rol `authenticated`. El asesor de seguridad deja un WARN intencional por la RPC `SECURITY DEFINER`, limitada a integrantes activos y con `search_path` vacío y RLS desactivado solo dentro de la función.
 
 
-### Historial de intérpretes en Listas
+### Plantel musical e intérpretes reales en Listas
 
-- Cada item de canción en band_list_items puede tener varias filas relacionadas en band_list_item_singers. singer_user_id permite estadísticas por integrante; singer_name se captura al asignar y no se actualiza cuando cambia el perfil.
-- replace_band_list_item_singers(uuid, uuid[]) es SECURITY INVOKER. RLS limita SELECT a integrantes de banda y INSERT/DELETE al creador/admin de la Lista; un trigger valida la canción padre y reescribe el nombre enviado por el navegador a partir del perfil confiable.
-- No se concede UPDATE directo ni acceso a anon/PUBLIC. Los registros se eliminan en cascada al quitar la canción de la Lista y la tabla se incluye en supabase_realtime.
+- `public.band_members` define las cuentas autenticadas con acceso; `public.band_people` define personas del plantel por `id`, `band_id`, `display_name`, `active` y `linked_user_id` opcional. Una fila `band_people` no crea una cuenta, no invita ni concede acceso.
+- Solo owner/admin administra el plantel. SELECT se limita a miembros activos de la banda; INSERT/UPDATE requieren owner/admin. No hay permiso DELETE directo; la baja es lógica mediante `active=false`. Se valida nombre no vacío y que un vínculo nuevo apunte a una cuenta activa de la misma banda. `band_people` se incluye en Realtime.
+- Cada ocurrencia en `band_list_items` puede tener múltiples `band_list_item_singers`. Los registros nuevos usan `band_person_id` como identidad estable y `singer_name` como snapshot de la fecha; `singer_user_id` queda NULL aunque esa persona esté vinculada a una cuenta. Los análisis por usuario pueden relacionar la actuación con `band_people.linked_user_id`, sin reescribir el snapshot.
+- `replace_band_list_item_performers(uuid, uuid[])` es SECURITY INVOKER. Solo creador/admin de la Lista lo ejecuta; valida integrantes activos del plantel para nuevas asignaciones. Una persona desactivada puede permanecer o quitarse de una fecha anterior, pero no asignarse a una nueva.
+- `replace_band_list_item_singers(uuid, uuid[])` y los registros legacy user-only se conservan por compatibilidad. El nuevo RPC borra/reemplaza solo filas con `band_person_id` y mantiene filas antiguas con `band_person_id IS NULL`.
+- La tabla de actuaciones no concede UPDATE directo ni acceso a anon/PUBLIC; RLS permite SELECT a miembros y INSERT/DELETE al creador/admin de la Lista. El snapshot se fija en PostgreSQL, no se acepta un nombre arbitrario enviado por el navegador.

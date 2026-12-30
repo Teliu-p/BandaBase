@@ -178,6 +178,7 @@ function clearBandabaseSessionData() {
   allSongs = [];
   songSingersMap = {};
   allBandMembers = [];
+  allBandPeople = [];
   bandMemberProfilesMap = {};
   currentSong = null;
   currentMaterials = [];
@@ -233,7 +234,8 @@ function clearBandabaseSessionData() {
     "proposalsList",
     "recentListsPreview",
     "recentProposalsPreview",
-    "membersList"
+    "membersList",
+    "bandPeopleList"
   ]) {
     document.getElementById(id)?.replaceChildren();
   }
@@ -241,6 +243,8 @@ function clearBandabaseSessionData() {
   document.getElementById("songDetail")?.classList.add("hidden");
   document.getElementById("songsBrowser")?.classList.remove("hidden");
   document.getElementById("createSongCard")?.classList.add("hidden");
+  const bandPersonName = document.getElementById("bandPersonName");
+  if (bandPersonName) bandPersonName.value = "";
   document.getElementById("listDetail")?.classList.add("hidden");
   document.getElementById("listsBrowser")?.classList.remove("hidden");
 

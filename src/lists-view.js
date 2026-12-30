@@ -395,34 +395,33 @@ function formatBandListItemSingers(item) {
 
 function buildBandListItemSingerOptions(item) {
   const assigned = getBandListItemSingers(item.id);
-  const assignedById = new Map(
-    assigned.map(singer => [singer.singer_user_id, singer])
+  const assignedByPersonId = new Map(
+    assigned
+      .filter(singer => singer.band_person_id)
+      .map(singer => [singer.band_person_id, singer])
   );
   const optionsById = new Map();
 
-  (allBandMembers || [])
-    .filter(member => member.active)
-    .forEach(member => {
-      const existing = assignedById.get(member.user_id);
-      optionsById.set(member.user_id, {
-        userId: member.user_id,
-        name: existing?.singer_name ||
-          member.display_name ||
-          member.profile?.full_name ||
-          "Sin nombre",
-        checked: Boolean(existing)
-      });
-    });
+  (allBandPeople || []).forEach(person => {
+    const existing = assignedByPersonId.get(person.id);
+    if (!person.active && !existing) return;
 
-  // Keep historical assignments visible and removable after deactivation.
-  assigned.forEach(singer => {
-    if (!optionsById.has(singer.singer_user_id)) {
-      optionsById.set(singer.singer_user_id, {
-        userId: singer.singer_user_id,
-        name: singer.singer_name || "Integrante anterior",
-        checked: true
-      });
-    }
+    optionsById.set(person.id, {
+      personId: person.id,
+      name: existing?.singer_name || person.display_name || "Sin nombre",
+      checked: Boolean(existing),
+      inactive: !person.active
+    });
+  });
+
+  // Legacy user-only assignments stay visible and unchanged.
+  assigned.filter(singer => !singer.band_person_id).forEach(singer => {
+    optionsById.set("legacy:" + singer.id, {
+      personId: null,
+      name: singer.singer_name || "Integrante anterior",
+      checked: true,
+      legacy: true
+    });
   });
 
   return [...optionsById.values()].sort((a, b) =>
@@ -438,20 +437,24 @@ function renderBandListItemSingerEditor(item, list) {
     ? '<div class="list-song-singer-options">' +
       options.map(option =>
         '<label class="list-song-singer-option">' +
-          '<input type="checkbox" data-list-song-singer-item="' + escapeHtml(item.id) +
-          '" value="' + escapeHtml(option.userId) + '"' +
-          (option.checked ? " checked" : "") + '>' +
-          '<span>' + escapeHtml(option.name) + '</span>' +
+          '<input type="checkbox" data-list-song-performer-item="' + escapeHtml(item.id) +
+          '"' + (option.personId ? ' value="' + escapeHtml(option.personId) + '"' : "") +
+          (option.checked ? " checked" : "") +
+          (option.legacy ? " disabled" : "") + '>' +
+          '<span>' + escapeHtml(option.name) +
+          (option.inactive ? ' <small>(inactivo; se conserva el registro)</small>' : "") +
+          (option.legacy ? ' <small>(registro anterior)</small>' : "") +
+          '</span>' +
         '</label>'
       ).join("") +
       '</div>'
-    : '<p class="list-form-help">No hay integrantes disponibles para asignar.</p>';
+    : '<p class="list-form-help">Todavía no agregaste integrantes al plantel. Podés hacerlo en Banda → Plantel musical para las Listas.</p>';
 
   return '<details class="list-song-singer-editor">' +
     '<summary>Editar cantantes de esta fecha</summary>' +
-    '<p class="list-form-help">Seleccioná quiénes cantaron esta canción en esta Lista. Esto no modifica los cantantes habituales de la ficha.</p>' +
+    '<p class="list-form-help">Elegí quiénes cantaron esta canción. Los nombres del plantel no necesitan una cuenta de BandaBase y esto no modifica los cantantes habituales de la ficha.</p>' +
     controls +
-    '<button type="button" class="btn btn-subtle" data-save-list-song-singers="' +
+    '<button type="button" class="btn btn-subtle" data-save-list-song-performers="' +
       escapeHtml(item.id) + '">Guardar cantantes</button>' +
   '</details>';
 }
@@ -906,23 +909,25 @@ async function saveBandList() {
 }
 
 function bindBandListParticipantEvents() {
-  document.querySelectorAll("[data-save-list-song-singers]").forEach(button => {
+  document.querySelectorAll("[data-save-list-song-performers]").forEach(button => {
     button.addEventListener("click", async () => {
-      const itemId = button.dataset.saveListSongSingers;
-      const singerUserIds = Array.from(
-        document.querySelectorAll("[data-list-song-singer-item]")
+      const itemId = button.dataset.saveListSongPerformers;
+      const bandPersonIds = Array.from(
+        document.querySelectorAll("[data-list-song-performer-item]")
       )
         .filter(input =>
-          input.dataset.listSongSingerItem === itemId && input.checked
+          input.dataset.listSongPerformerItem === itemId &&
+          input.checked &&
+          !input.disabled
         )
         .map(input => input.value);
 
       button.disabled = true;
       try {
-        const result = await replaceBandListItemSingers(
+        const result = await replaceBandListItemPerformers(
           supabaseClient,
           itemId,
-          singerUserIds
+          bandPersonIds
         );
         if (result.error) {
           showNotice(result.error.message, "error");
