@@ -3,9 +3,9 @@
 **Corte:** 2026-12-30 (Argentina).  
 **Repositorio:** [Teliu-p/BandaBase](https://github.com/Teliu-p/BandaBase)  
 **Rama integrada:** `main`  
-**HEAD de `main` verificado tras PR #167:** `b9b1ec428edc13b7057c3cb008e2e7c769b6f866` — [commit](https://github.com/Teliu-p/BandaBase/commit/b9b1ec428edc13b7057c3cb008e2e7c769b6f866).  
-**Último cambio funcional integrado:** PR [#167](https://github.com/Teliu-p/BandaBase/pull/167), prioridad de géneros en el catálogo, integrada el 2026-12-30. CI post-merge y Pages exitosos para `b9b1ec428edc13b7057c3cb008e2e7c769b6f866`.  
-**Cambio candidato en preparación:** completar el orden del catálogo con la cadena género → intensidad → color → título.  
+**HEAD de `main` verificado tras PR #168:** `ff86c2139ee66716a7f6fc9ce13feafc9c8b00bb` — [commit](https://github.com/Teliu-p/BandaBase/commit/ff86c2139ee66716a7f6fc9ce13feafc9c8b00bb).  
+**Último cambio funcional integrado:** PR [#168](https://github.com/Teliu-p/BandaBase/pull/168), orden del catálogo por género → intensidad → color → título, integrada el 2026-12-30. Tests [52693407519](https://github.com/Teliu-p/BandaBase/actions/runs/52693407519) y Pages [52693405845](https://github.com/Teliu-p/BandaBase/actions/runs/52693405845) exitosos para `ff86c2139ee66716a7f6fc9ce13feafc9c8b00bb`.  
+**Estado de catálogo:** orden jerárquico género → intensidad → color → título integrado y publicado.  
 **Aplicación:** https://teliu-p.github.io/BandaBase/  
 **Supabase project ref:** `evuwcikuxptrgzdzejov`.
 
@@ -63,8 +63,9 @@
 - Cerrar cada PR con código y documentación sincronizados; dejar explícito qué no pudo probarse.
 
 
-## 6. Cambio candidato — prioridad jerárquica del catálogo
+## 6. Último cambio funcional — orden jerárquico del catálogo (PR #168)
 
-- Rama prevista: `feat/order-songs-by-genre-intensity-color-20261230`, basada en `b9b1ec428edc13b7057c3cb008e2e7c769b6f866`.
-- Cadena solicitada: género (secuencia fija), intensidad ascendente 1–5 (sin intensidad después), color (vacío al final) y título ascendente.
-- Los géneros desconocidos van después de los priorizados, alfabéticamente; sin género al final. Una canción con varios géneros priorizados aparece según el primero en la secuencia. Buscar/filtrar antes de ordenar; no mutar `allSongs` ni datos de Supabase.
+- Cadena aplicada: género según prioridad fija; intensidad ascendente 1–5 (sin valor al final); color (sin color al final); título ascendente.
+- La búsqueda y los filtros se aplican antes de ordenar. Una canción con varios géneros priorizados se ubica una sola vez bajo el primero de la secuencia.
+- La ordenación no muta `allSongs` ni modifica datos/esquema de Supabase.
+- PR [#168](https://github.com/Teliu-p/BandaBase/pull/168), merge SHA `ff86c2139ee66716a7f6fc9ce13feafc9c8b00bb`. CI post-merge [52693407519](https://github.com/Teliu-p/BandaBase/actions/runs/52693407519) y Pages [52693405845](https://github.com/Teliu-p/BandaBase/actions/runs/52693405845): éxito.
