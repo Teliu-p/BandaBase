@@ -3817,8 +3817,8 @@ assert.match(catalogDataSource, /intensity/);
 assert.match(catalogControllerSource, /intensity,/);
 assert.match(
   catalogControllerSource,
-  /sortSongsByColor\(getFilteredSongs\(\)\)/,
-  "El catálogo debe ordenar por color después de aplicar los filtros."
+  /sortSongsByGenre\(getFilteredSongs\(\)\)/,
+  "El catálogo debe ordenar por género después de aplicar los filtros."
 );
 assert.match(catalogDetailSource, /detailIntensity[\s\S]*song\.intensity/);
 
@@ -3848,7 +3848,7 @@ const catalogFilterContext = {
   }
 };
 vm.runInNewContext(
-  catalogFiltersSource + "\nglobalThis.__testFilterSongs = filterSongs;\nglobalThis.__testSortSongsByColor = sortSongsByColor;",
+  catalogFiltersSource + "\nglobalThis.__testFilterSongs = filterSongs;\nglobalThis.__testSortSongsByGenre = sortSongsByGenre;",
   catalogFilterContext
 );
 const normalizeCatalogSearchText = value => String(value ?? "")
@@ -3905,28 +3905,54 @@ assert.equal(
 );
 
 
-// Song catalogue ordering groups equal colors, sorts titles within each group,
-// puts songs without a color last, and does not mutate the filtered input.
-const catalogColorSortFixture = [
-  { name: "Sin color B", color: null },
-  { name: "Azul B", color: "#3498DB" },
-  { name: "Verde A", color: "#2ECC71" },
-  { name: "Azul A", color: "#3498db" },
-  { name: "Rojo", color: "#E74C3C" },
-  { name: "Sin color A", color: "   " }
+// Song catalogue ordering follows the user's genre priority, keeps color groups
+// together within each genre, sorts titles within each color, and places unknown
+// genres and songs without a genre after the configured categories.
+const catalogGenreSortFixture = [
+  { name: "Bolero", genre: "Boleros", color: "#E74C3C" },
+  { name: "Balada B", genre: "Baladas", color: "#3498DB" },
+  { name: "Worship", genre: "Worship", color: "#E74C3C" },
+  { name: "Pop B", genre: "Pop Rock", color: "#3498DB" },
+  { name: "Gospel", genre: " gospel / soul / funk ", color: "#E74C3C" },
+  { name: "Reggaeton", genre: "Reggaeton", color: "#E74C3C" },
+  { name: "Coritos menores", genre: "Coritos Menores", color: "#E74C3C" },
+  { name: "Coritos mayores", genre: "Coritos Mayores", color: "#E74C3C" },
+  { name: "Himno", genre: "Himnos", color: "#E74C3C" },
+  { name: "Balada A", genre: "Baladas", color: "#3498db" },
+  { name: "Pop A", genre: "Pop Rock", color: "#3498db" },
+  { name: "Pop C", genre: ["Boleros", "POP ROCK"], color: "#2ECC71" },
+  { name: "Pop sin color", genre: "Pop Rock", color: null },
+  { name: "Rock alternativo", genre: "Rock alternativo", color: "#2ECC71" },
+  { name: "Sin género", genre: null, color: "#2ECC71" }
 ];
-const catalogColorSortOriginal = catalogColorSortFixture.map(song => song.name);
-const catalogColorSortedNames = Array.from(
-  catalogFilterContext.__testSortSongsByColor(catalogColorSortFixture),
+const catalogGenreSortOriginal = catalogGenreSortFixture.map(song => song.name);
+const catalogGenreSortedNames = Array.from(
+  catalogFilterContext.__testSortSongsByGenre(catalogGenreSortFixture),
   song => song.name
 );
 assert.deepEqual(
-  catalogColorSortedNames,
-  ["Verde A", "Azul A", "Azul B", "Rojo", "Sin color A", "Sin color B"],
-  "Las canciones deben quedar agrupadas por color, con título ascendente y sin color al final."
+  catalogGenreSortedNames,
+  [
+    "Pop C",
+    "Pop A",
+    "Pop B",
+    "Pop sin color",
+    "Gospel",
+    "Reggaeton",
+    "Coritos menores",
+    "Coritos mayores",
+    "Balada A",
+    "Balada B",
+    "Worship",
+    "Himno",
+    "Bolero",
+    "Rock alternativo",
+    "Sin género"
+  ],
+  "Las canciones deben respetar el orden de géneros, mantener grupos de color y títulos y dejar los géneros desconocidos/sin género al final."
 );
 assert.deepEqual(
-  catalogColorSortFixture.map(song => song.name),
-  catalogColorSortOriginal,
+  catalogGenreSortFixture.map(song => song.name),
+  catalogGenreSortOriginal,
   "La ordenación no debe mutar la lista de canciones original."
 );
