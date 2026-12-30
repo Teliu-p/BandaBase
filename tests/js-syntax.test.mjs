@@ -3972,26 +3972,26 @@ assert.deepEqual(
 
 
 // Per-list song performers are separate from the catalog's habitual singers.
-const listsDataSource = readFileSync(join(srcDir, "lists-data.js"), "utf8");
-const listsViewSource = readFileSync(join(srcDir, "lists-view.js"), "utf8");
-const appAuthSource = readFileSync(join(srcDir, "app-auth.js"), "utf8");
-const realtimeSource = readFileSync(join(srcDir, "app-realtime.js"), "utf8");
+const listSingerDataSource = readFileSync(join(srcDir, "lists-data.js"), "utf8");
+const listSingerViewSource = readFileSync(join(srcDir, "lists-view.js"), "utf8");
+const listSingerAuthSource = readFileSync(join(srcDir, "app-auth.js"), "utf8");
+const listSingerRealtimeSource = readFileSync(join(srcDir, "app-realtime.js"), "utf8");
 
-assert.match(listsDataSource, /from\("band_list_item_singers"\)[\s\S]*?\.in\("list_item_id", listItemIds\)/);
-assert.match(listsDataSource, /replace_band_list_item_singers[\s\S]*?p_list_item_id:[\s\S]*?p_singer_user_ids:/);
-assert.match(listsViewSource, /function formatBandListItemSingers\(item\)/);
+assert.match(listSingerDataSource, /from\("band_list_item_singers"\)[\s\S]*?\.in\("list_item_id", listItemIds\)/);
+assert.match(listSingerDataSource, /replace_band_list_item_singers[\s\S]*?p_list_item_id:[\s\S]*?p_singer_user_ids:/);
+assert.match(listSingerViewSource, /function formatBandListItemSingers\(item\)/);
 assert.match(
-  listsViewSource,
+  listSingerViewSource,
   /function renderBandListItemSingerEditor\(item, list\)[\s\S]*?if \(!isBandListEditor\(list\)\)/,
   "Solo el creador o administrador debe ver los controles de edición."
 );
-assert.match(listsViewSource, /data-save-list-song-singers/);
-assert.match(listsViewSource, /Cantantes habituales:/);
-assert.match(listsViewSource, /assigned\.forEach\(singer => \{[\s\S]*?Integrante anterior/);
-assert.match(appAuthSource, /bandListItemSingersMap = \{\};/);
-assert.match(realtimeSource, /band_list_item_singers:\s*"lists"/);
+assert.match(listSingerViewSource, /data-save-list-song-singers/);
+assert.match(listSingerViewSource, /Cantantes habituales:/);
+assert.match(listSingerViewSource, /assigned\.forEach\(singer => \{[\s\S]*?Integrante anterior/);
+assert.match(listSingerAuthSource, /bandListItemSingersMap = \{\};/);
+assert.match(listSingerRealtimeSource, /band_list_item_singers:\s*"lists"/);
 
-const singerFormatterContext = {
+const listSingerFormatterContext = {
   bandListItemSingersMap: {
     "item-1": [
       { singer_user_id: "u1", singer_name: "Ana" },
@@ -4005,16 +4005,16 @@ const singerFormatterContext = {
     })[character]);
   }
 };
-const singerHelperStart = listsViewSource.indexOf("function getBandListItemSingers(listItemId)");
-const singerHelperEnd = listsViewSource.indexOf("\nfunction getListSongs(", singerHelperStart);
-const singerFormatStart = listsViewSource.indexOf("function formatBandListItemSingers(item)");
-const singerFormatEnd = listsViewSource.indexOf("\nfunction buildBandListItemSingerOptions(", singerFormatStart);
+const listSingerHelperStart = listSingerViewSource.indexOf("function getBandListItemSingers(listItemId)");
+const listSingerHelperEnd = listSingerViewSource.indexOf("\nfunction getListSongs(", listSingerHelperStart);
+const listSingerFormatStart = listSingerViewSource.indexOf("function formatBandListItemSingers(item)");
+const listSingerFormatEnd = listSingerViewSource.indexOf("\nfunction buildBandListItemSingerOptions(", listSingerFormatStart);
 vm.runInNewContext(
-  listsViewSource.slice(singerHelperStart, singerHelperEnd) +
-  listsViewSource.slice(singerFormatStart, singerFormatEnd) +
+  listSingerViewSource.slice(listSingerHelperStart, listSingerHelperEnd) +
+  listSingerViewSource.slice(listSingerFormatStart, listSingerFormatEnd) +
   "\nglobalThis.__format = formatBandListItemSingers;",
-  singerFormatterContext,
+  listSingerFormatterContext,
   { filename: "src/lists-view.js#singer-format-tests" }
 );
-assert.equal(singerFormatterContext.__format({ id: "item-1" }), "Ana, &lt;b&gt;Juan&lt;/b&gt;");
-assert.equal(singerFormatterContext.__format({ id: "item-2" }), "Sin cantante registrado");
+assert.equal(listSingerFormatterContext.__format({ id: "item-1" }), "Ana, &lt;b&gt;Juan&lt;/b&gt;");
+assert.equal(listSingerFormatterContext.__format({ id: "item-2" }), "Sin cantante registrado");
