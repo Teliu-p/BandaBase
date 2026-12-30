@@ -394,3 +394,11 @@ Registrar fecha, síntoma visible, causa raíz confirmada (o marcarla como hipó
 - **Corrección:** el reset de sesión ahora aplica `classList.add("hidden")`; al entrar en la sección Canciones sin una canción actualmente abierta, `showSection()` también fuerza el formulario cerrado. El botón «Agregar canción» sigue siendo el único camino normal para abrirlo.
 - **Regresión:** los tests verifican que el reset no vuelva a quitar `hidden` y que la rama de navegación de Canciones mantenga oculto el formulario.
 - **Seguimiento:** PR #165; no considerar desplegado hasta que CI, merge y Pages estén verificados.
+
+
+## 2026-12-30 — Agrupar canciones del catálogo por color
+
+- Requisito: que las canciones del mismo color aparezcan juntas en el catálogo.
+- Decisión de presentación: aplicar los filtros y la búsqueda existentes primero; ordenar luego por el valor del color de forma ascendente y por título en español dentro del grupo. Las canciones sin color quedan agrupadas al final.
+- La función de ordenación copia el arreglo recibido; no muta `allSongs`, no cambia prioridades ni modifica filas de Supabase. No se agregan controles nuevos ni cambia el modelo de filtros.
+- La regresión comprueba agrupación, orden por título, valores de color equivalentes con distinta capitalización, canciones sin color y preservación del arreglo de entrada.

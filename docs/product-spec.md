@@ -17,6 +17,7 @@ BandaBase organiza el trabajo musical de una banda de iglesia: catálogo, prepar
 - Repertorio es derivado: si una canción pertenece a por lo menos una Lista activa, aparece en repertorio; al sacarla de todas las Listas activas, debe dejar de aparecer. No depender de un checkbox manual.
 - Estado Activa/Inactiva es independiente de preparación y repertorio.
 - Los géneros, artistas, cantantes y colores deben permitir filtros múltiples cuando corresponda.
+- En el catálogo de Canciones, agrupar las canciones por color para que las del mismo color queden contiguas. Dentro de cada grupo, ordenar por título; las canciones sin color van al final. Aplicar búsqueda y filtros antes de ordenar para conservar los grupos en todos los resultados.
 - El selector de colores debe permanecer plegado o discreto hasta interacción; no ocupar espacio innecesario.
 - Formulario móvil en orientación vertical: Título → Artista → Género → Duración → BPM → Métrica. No alterar el orden de escritorio horizontal sin necesidad.
 - La comparación con la versión original debe mantener el panel de referencia oscuro, con duración/BPM/métrica/tonalidad a la izquierda y el editor de materiales de la versión propia siempre accesible a la derecha en escritorio.
