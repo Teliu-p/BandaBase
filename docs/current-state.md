@@ -1,9 +1,9 @@
 # Estado técnico actual de BandaBase
 
 **Fotografía vigente actualizada:** 2026-12-30 (Argentina).  
-**HEAD real de `main` verificado al iniciar este trabajo:** `51e76426a58c6cc167e4b9121175d13255198b34` — [commit](https://github.com/Teliu-p/BandaBase/commit/51e76426a58c6cc167e4b9121175d13255198b34).  
-**Último cambio funcional integrado:** PR [#165](https://github.com/Teliu-p/BandaBase/pull/165), integrada como `51e76426a58c6cc167e4b9121175d13255198b34`; Tests post-merge [52413854141](https://github.com/Teliu-p/BandaBase/actions/runs/52413854141) y Pages [52413852517](https://github.com/Teliu-p/BandaBase/actions/runs/52413852517) finalizaron correctamente.  
-**PR en revisión:** [#166](https://github.com/Teliu-p/BandaBase/pull/166) agrupa los resultados del catálogo por color, con orden alfabético por título dentro de cada grupo y canciones sin color al final.  
+**HEAD real de `main` verificado al iniciar este trabajo:** `b5aa65018ebd06f74c0dce9117a6a32622687459` — [commit](https://github.com/Teliu-p/BandaBase/commit/b5aa65018ebd06f74c0dce9117a6a32622687459).  
+**Último cambio funcional integrado:** PR [#166](https://github.com/Teliu-p/BandaBase/pull/166), integrada como `b5aa65018ebd06f74c0dce9117a6a32622687459`; Tests post-merge [52690665535](https://github.com/Teliu-p/BandaBase/actions/runs/52690665535) y Pages [52690663942](https://github.com/Teliu-p/BandaBase/actions/runs/52690663942) finalizaron correctamente.  
+**Cambio candidato:** prioridad personalizada de géneros para el catálogo, manteniendo agrupación por color y orden por título dentro de cada género.  
 **Supabase:** proyecto `evuwcikuxptrgzdzejov`, región `sa-east-1`, PostgreSQL 17 (estado de salud consultado selectivamente; no equivale a una auditoría integral).  
 **Migración remota más reciente aplicada en este trabajo:** `20261228233424_add_song_intensity_and_fix_fractional_bpm`. La función `public.save_song_with_singers` convierte BPM actual y original a `numeric(5,2)`; la columna `songs.intensity` es opcional `smallint` (1–5) con grants por columna para `authenticated`. La migración no modifica filas existentes ni políticas RLS.  
 **Causa raíz del error BPM:** un log PostgreSQL del 2026-12-28 registró `invalid input syntax for type integer: "71.03"` en el cast interno de `save_song_with_singers`; las columnas ya eran `numeric(5,2)`.  
@@ -422,9 +422,7 @@ La inspección de Supabase encontró la publicación `supabase_realtime` sin tab
 - PR #157 (preparación OPFS) y PR #159 (cuota Storage) quedaron fusionadas en main. CI y Pages pasaron. La migración se aplicó y quedó registrada como `20261112204157`; la RPC de estado se verificó con el rol authenticated. El consumo actual en storage.objects es 0 bytes (un objeto de 0 bytes). No bloquea service_role, Dashboard/Studio ni proyectos adicionales creados fuera de BandaBase. La prueba audible con pistas reales en PC/Android sigue siendo una validación física, no sustituida por CI.
 
 
-## 2026-12-30 — Agrupación del catálogo por color
+## 2026-12-30 — Agrupación inicial del catálogo por color (PR #166)
 
-- La rama `feat/sort-song-catalog-by-color-20261230` incorpora una ordenación de presentación en el catálogo: primero color ascendente, luego título ascendente dentro del mismo color; las canciones sin color quedan al final.
-- El filtrado y la búsqueda se ejecutan antes de ordenar. La operación trabaja sobre una copia y no altera `allSongs`, ni modifica datos de Supabase.
-- Se agrega una regresión unitaria para grupos contiguos, títulos dentro del grupo, colores equivalentes con distinta capitalización, registros sin color y ausencia de mutación de la lista de entrada.
-- PR #166 abierta sobre main; CI y Pages del nuevo cambio pendientes de confirmación.
+- La implementación inicial agrupó por color y título; quedó integrada en `b5aa65018ebd06f74c0dce9117a6a32622687459`.
+- El cambio candidato actual sustituye la prioridad principal por el orden de géneros solicitado y conserva color/título como criterios secundarios.

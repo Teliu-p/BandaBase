@@ -6,7 +6,7 @@
 
 - index.html contiene la estructura de pantallas, formularios y etiquetas script. En Canciones aloja el buscador, los filtros y los formularios opcionales de alta/edición.
 - src/styles.css contiene el diseño visual y los estados responsive; la barra de búsqueda/filtros de Canciones es sticky debajo de la cabecera.
-- src/songs-filters.js combina los filtros múltiples con búsqueda normalizada por título, artista, género, cantante, BPM, métrica e intensidad; también ordena el resultado filtrado por color y título, dejando las canciones sin color al final.
+- src/songs-filters.js combina filtros múltiples y búsqueda normalizada; ordena el resultado primero por la prioridad de géneros acordada, luego por color y título dentro de cada género.
 - src/songs-forms.js y src/songs-data.js leen, validan, seleccionan y persisten intensidad; src/songs-view.js presenta el número junto al color.
 - src/materials-view.js controla el reproductor por adjunto; el volumen individual usa `HTMLMediaElement.volume` y preferencias localStorage separadas por usuario/adjunto, sin procesamiento de audio ni ganancia global.
 - src/app-auth.js limpia el estado de la sesión y debe dejar cerrado el formulario de nueva canción; no debe revelar formularios al restaurar la sesión persistida.
@@ -53,7 +53,7 @@ La lista exacta y el orden final deben leerse directamente de index.html antes d
 - songs-data.js: normalización de géneros, lecturas y operaciones de escritura sobre songs, papelera y estado de repertorio.
 - songs-singers.js: relación normalizada song_singers y RPC replace_song_singers.
 - songs-view.js: tarjetas de canciones.
-- songs-filters.js: búsqueda, filtros múltiples y ordenación del catálogo por color (título ascendente dentro de cada grupo; canciones sin color al final).
+- songs-filters.js: búsqueda, filtros múltiples y ordenación del catálogo por prioridad de género; dentro de cada género agrupa por color y ordena por título.
 - songs-color.js: selector de colores y filtro por color.
 - songs-forms.js: lectura y normalización de formularios para crear/editar canciones y cantantes.
 - songs-controller.js: carga de catálogo, control de filtros, creación, listas asociadas y coordinación de UI.

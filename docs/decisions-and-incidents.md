@@ -402,3 +402,11 @@ Registrar fecha, síntoma visible, causa raíz confirmada (o marcarla como hipó
 - Decisión de presentación: aplicar los filtros y la búsqueda existentes primero; ordenar luego por el valor del color de forma ascendente y por título en español dentro del grupo. Las canciones sin color quedan agrupadas al final.
 - La función de ordenación copia el arreglo recibido; no muta `allSongs`, no cambia prioridades ni modifica filas de Supabase. No se agregan controles nuevos ni cambia el modelo de filtros.
 - La regresión comprueba agrupación, orden por título, valores de color equivalentes con distinta capitalización, canciones sin color y preservación del arreglo de entrada.
+
+
+## 2026-12-30 — Prioridad personalizada de géneros en el catálogo
+
+- Requisito: presentar los géneros en esta secuencia: Pop Rock, Gospel/Soul/Funk, Reggaeton, Coritos Menores, Coritos Mayores, Baladas, Worship, Himnos y Boleros.
+- Decisión: aplicar primero búsqueda y filtros; ordenar luego por prioridad de género. Dentro de cada género, mantener los grupos de color contiguos y títulos en español ascendentes dentro del color. Los géneros desconocidos van después, alfabéticamente, y las canciones sin género al final.
+- Si una canción tiene varios géneros de la secuencia, se ubica una sola vez bajo el primero según esa prioridad. La ordenación trabaja sobre una copia y no modifica `allSongs` ni filas de Supabase.
+- La normalización ignora mayúsculas/minúsculas, acentos y espacios alrededor de `/`, para que `Gospel/Soul/Funk` y `Gospel / Soul / Funk` coincidan. La cobertura verifica prioridad completa, normalización, multi-género, colores, títulos, desconocidos, sin género y ausencia de mutación de la lista de entrada.
