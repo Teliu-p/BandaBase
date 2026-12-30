@@ -3,9 +3,9 @@
 **Corte:** 2026-12-30 (Argentina).  
 **Repositorio:** [Teliu-p/BandaBase](https://github.com/Teliu-p/BandaBase)  
 **Rama integrada:** `main`  
-**HEAD de `main` verificado tras PR #165:** `51e76426a58c6cc167e4b9121175d13255198b34` — [commit](https://github.com/Teliu-p/BandaBase/commit/51e76426a58c6cc167e4b9121175d13255198b34).  
-**Último cambio funcional integrado:** PR [#165](https://github.com/Teliu-p/BandaBase/pull/165), fusionada el 2026-12-29.  
-**PR en revisión:** [#166](https://github.com/Teliu-p/BandaBase/pull/166) — ordenar el catálogo por grupos de color, títulos alfabéticos dentro de cada grupo y canciones sin color al final. Rama `feat/sort-song-catalog-by-color-20261230`, HEAD `5f37ea8e4d6f7df7af86d692472443ca25bff9c3`.  
+**HEAD de `main` verificado tras PR #166:** `b5aa65018ebd06f74c0dce9117a6a32622687459` — [commit](https://github.com/Teliu-p/BandaBase/commit/b5aa65018ebd06f74c0dce9117a6a32622687459).  
+**Último cambio funcional integrado:** PR [#166](https://github.com/Teliu-p/BandaBase/pull/166), agrupación del catálogo por color, integrada el 2026-12-30.  
+**Cambio candidato en preparación:** ordenar el catálogo según la prioridad de géneros acordada por el usuario; dentro de cada género conservar agrupación por color y orden por título.  
 **Aplicación:** https://teliu-p.github.io/BandaBase/  
 **Supabase project ref:** `evuwcikuxptrgzdzejov`.
 
@@ -63,9 +63,9 @@
 - Cerrar cada PR con código y documentación sincronizados; dejar explícito qué no pudo probarse.
 
 
-## 6. Cambio candidato — ordenación del catálogo por color
+## 6. Cambio candidato — prioridad de géneros del catálogo
 
-- Rama: `feat/sort-song-catalog-by-color-20261230`, basada en `51e76426a58c6cc167e4b9121175d13255198b34`.
-- Los filtros y la búsqueda se aplican primero; el resultado se ordena por color y título. Las canciones sin color se agrupan al final.
-- La ordenación trabaja sobre una copia y no modifica datos ni el orden de `allSongs`.
-- PR #166 abierta sobre main; CI de Tests y Pages del nuevo cambio pendientes de confirmación.
+- Rama prevista: `feat/order-songs-by-genre-priority-20261230`, basada en `b5aa65018ebd06f74c0dce9117a6a32622687459`.
+- Secuencia solicitada: Pop Rock, Gospel/Soul/Funk, Reggaeton, Coritos Menores, Coritos Mayores, Baladas, Worship, Himnos y Boleros.
+- Después de aplicar búsqueda y filtros, agrupar en ese orden; dentro de cada género conservar colores contiguos y títulos ascendentes dentro de cada color. Géneros no incluidos van después, alfabéticamente; sin género al final.
+- Una canción con varios géneros priorizados se ubica una sola vez según el primero de la secuencia. La función trabaja sobre una copia y no modifica `allSongs` ni Supabase.
