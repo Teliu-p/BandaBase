@@ -185,6 +185,7 @@ function clearBandabaseSessionData() {
   currentBandLists = [];
   bandListItemsMap = {};
   bandListManagersMap = {};
+  bandListItemSingersMap = {};
   currentBandList = null;
   selectedNewSongColor = null;
   selectedDetailSongColor = null;

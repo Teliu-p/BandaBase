@@ -13,6 +13,10 @@ function getBandListItems(listId) {
   return bandListItemsMap?.[listId] || [];
 }
 
+function getBandListItemSingers(listItemId) {
+  return bandListItemSingersMap?.[listItemId] || [];
+}
+
 function getListSongs(listId) {
   const songIds = getBandListItems(listId)
     .filter(item => item.item_type === "song" && item.song_id)
@@ -95,16 +99,21 @@ async function refreshBandListData() {
     )
   ]);
 
-  if (itemsResult.error) {
-    return itemsResult;
-  }
+  if (itemsResult.error) return itemsResult;
+  if (managersResult.error) return managersResult;
 
-  if (managersResult.error) {
-    return managersResult;
-  }
+  const songItemIds = (itemsResult.data || [])
+    .filter(item => item.item_type === "song" && item.song_id)
+    .map(item => item.id);
+  const singersResult = await getBandListItemSingersByItemIds(
+    supabaseClient,
+    songItemIds
+  );
+  if (singersResult.error) return singersResult;
 
   bandListItemsMap = {};
   bandListManagersMap = {};
+  bandListItemSingersMap = {};
 
   (itemsResult.data || []).forEach(
     item => {
@@ -125,6 +134,10 @@ async function refreshBandListData() {
       ).push(manager);
     }
   );
+
+  (singersResult.data || []).forEach(singer => {
+    (bandListItemSingersMap[singer.list_item_id] ||= []).push(singer);
+  });
 
   syncSongsRepertoireFromLists();
 
@@ -370,7 +383,80 @@ function formatSongSingers(song) {
   }).join(", ");
 }
 
-function renderRepertoireSong(song) {
+function formatBandListItemSingers(item) {
+  const names = getBandListItemSingers(item.id)
+    .map(singer => String(singer.singer_name || "").trim())
+    .filter(Boolean);
+
+  return names.length
+    ? names.map(escapeHtml).join(", ")
+    : "Sin cantante registrado";
+}
+
+function buildBandListItemSingerOptions(item) {
+  const assigned = getBandListItemSingers(item.id);
+  const assignedById = new Map(
+    assigned.map(singer => [singer.singer_user_id, singer])
+  );
+  const optionsById = new Map();
+
+  (allBandMembers || [])
+    .filter(member => member.active)
+    .forEach(member => {
+      const existing = assignedById.get(member.user_id);
+      optionsById.set(member.user_id, {
+        userId: member.user_id,
+        name: existing?.singer_name ||
+          member.display_name ||
+          member.profile?.full_name ||
+          "Sin nombre",
+        checked: Boolean(existing)
+      });
+    });
+
+  // Keep historical assignments visible and removable after deactivation.
+  assigned.forEach(singer => {
+    if (!optionsById.has(singer.singer_user_id)) {
+      optionsById.set(singer.singer_user_id, {
+        userId: singer.singer_user_id,
+        name: singer.singer_name || "Integrante anterior",
+        checked: true
+      });
+    }
+  });
+
+  return [...optionsById.values()].sort((a, b) =>
+    a.name.localeCompare(b.name, "es", { sensitivity: "base" })
+  );
+}
+
+function renderBandListItemSingerEditor(item, list) {
+  if (!isBandListEditor(list)) return "";
+
+  const options = buildBandListItemSingerOptions(item);
+  const controls = options.length
+    ? '<div class="list-song-singer-options">' +
+      options.map(option =>
+        '<label class="list-song-singer-option">' +
+          '<input type="checkbox" data-list-song-singer-item="' + escapeHtml(item.id) +
+          '" value="' + escapeHtml(option.userId) + '"' +
+          (option.checked ? " checked" : "") + '>' +
+          '<span>' + escapeHtml(option.name) + '</span>' +
+        '</label>'
+      ).join("") +
+      '</div>'
+    : '<p class="list-form-help">No hay integrantes disponibles para asignar.</p>';
+
+  return '<details class="list-song-singer-editor">' +
+    '<summary>Editar cantantes de esta fecha</summary>' +
+    '<p class="list-form-help">Seleccioná quiénes cantaron esta canción en esta Lista. Esto no modifica los cantantes habituales de la ficha.</p>' +
+    controls +
+    '<button type="button" class="btn btn-subtle" data-save-list-song-singers="' +
+      escapeHtml(item.id) + '">Guardar cantantes</button>' +
+  '</details>';
+}
+
+function renderRepertoireSong(song, item, list) {
   const borderStyle = song.color
     ? "border-left-color:" + escapeHtml(song.color) + " !important;"
     : "";
@@ -384,7 +470,11 @@ function renderRepertoireSong(song) {
     (formatSongGenres(song.genre)
       ? '<div class="list-song-genre">' + escapeHtml(formatSongGenres(song.genre)) + '</div>'
       : "") +
-    '<div class="list-song-singers">' + formatSongSingers(song) + '</div>' +
+    '<div class="list-song-singers"><strong>Cantó esta fecha:</strong> ' +
+      formatBandListItemSingers(item) + '</div>' +
+    '<div class="list-song-singers"><strong>Cantantes habituales:</strong> ' +
+      formatSongSingers(song) + '</div>' +
+    renderBandListItemSingerEditor(item, list) +
   '</div>';
 }
 
@@ -626,7 +716,14 @@ function renderBandListDetailContent(
   items
 ) {
   const content = document.getElementById("listDetailContent");
-  const repertoire = getListSongs(list.id);
+  const songsById = Object.fromEntries(
+    (allSongs || []).map(song => [song.id, song])
+  );
+  const repertoireEntries = items
+    .filter(item => item.item_type === "song" && item.song_id)
+    .sort((a, b) => Number(a.position || 0) - Number(b.position || 0))
+    .map(item => ({ item, song: songsById[item.song_id] }))
+    .filter(entry => Boolean(entry.song));
   const members = items
     .filter(item => item.item_type === "member")
     .sort((a,b) => Number(a.position || 0) - Number(b.position || 0));
@@ -639,8 +736,10 @@ function renderBandListDetailContent(
   const slots = getListInstrumentSlots(list);
 
   let html = '<section class="list-detail-section"><h3>Repertorio</h3>';
-  if (repertoire.length) {
-    html += '<div class="list-detail-list">' + repertoire.map(renderRepertoireSong).join("") + '</div>';
+  if (repertoireEntries.length) {
+    html += '<div class="list-detail-list">' +
+      repertoireEntries.map(({ song, item }) => renderRepertoireSong(song, item, list)).join("") +
+      '</div>';
   } else {
     html += '<div class="list-repertoire-empty">Todavía no hay canciones asignadas a esta lista. Podés agregarlas desde Canciones con “Agregar a lista”.</div>';
   }
@@ -807,6 +906,60 @@ async function saveBandList() {
 }
 
 function bindBandListParticipantEvents() {
+  document.querySelectorAll("[data-save-list-song-singers]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const itemId = button.dataset.saveListSongSingers;
+      const singerUserIds = Array.from(
+        document.querySelectorAll("[data-list-song-singer-item]")
+      )
+        .filter(input =>
+          input.dataset.listSongSingerItem === itemId && input.checked
+        )
+        .map(input => input.value);
+
+      button.disabled = true;
+      try {
+        const result = await replaceBandListItemSingers(
+          supabaseClient,
+          itemId,
+          singerUserIds
+        );
+        if (result.error) {
+          showNotice(result.error.message, "error");
+          return;
+        }
+
+        const refreshResult = await refreshBandListData();
+        if (refreshResult.error) {
+          showNotice(
+            "Los cantantes se guardaron, pero no pude actualizar la vista. Volvé a abrir la Lista.",
+            "error"
+          );
+          return;
+        }
+
+        if (currentBandList?.id) {
+          currentBandList =
+            currentBandLists.find(list => list.id === currentBandList.id) ||
+            currentBandList;
+          renderBandListDetailContent(
+            currentBandList,
+            getBandListItems(currentBandList.id)
+          );
+        }
+        renderBandLists();
+        showNotice("Cantantes de esta fecha actualizados.", "success");
+      } catch (error) {
+        showNotice(
+          error?.message || "No se pudieron guardar los cantantes de esta fecha.",
+          "error"
+        );
+      } finally {
+        if (button.isConnected) button.disabled = false;
+      }
+    });
+  });
+
   document.querySelectorAll("[data-list-self-register]").forEach(button => {
     button.addEventListener("click", async () => {
       const instruments = selectedParticipationInstruments();

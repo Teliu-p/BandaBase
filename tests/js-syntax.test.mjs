@@ -3969,3 +3969,52 @@ assert.deepEqual(
   catalogGenreSortOriginal,
   "La ordenación no debe mutar la lista de canciones original."
 );
+
+
+// Per-list song performers are separate from the catalog's habitual singers.
+const listSingerDataSource = readFileSync(join(srcDir, "lists-data.js"), "utf8");
+const listSingerViewSource = readFileSync(join(srcDir, "lists-view.js"), "utf8");
+const listSingerAuthSource = readFileSync(join(srcDir, "app-auth.js"), "utf8");
+const listSingerRealtimeSource = readFileSync(join(srcDir, "app-realtime.js"), "utf8");
+
+assert.match(listSingerDataSource, /from\("band_list_item_singers"\)[\s\S]*?\.in\("list_item_id", listItemIds\)/);
+assert.match(listSingerDataSource, /replace_band_list_item_singers[\s\S]*?p_list_item_id:[\s\S]*?p_singer_user_ids:/);
+assert.match(listSingerViewSource, /function formatBandListItemSingers\(item\)/);
+assert.match(
+  listSingerViewSource,
+  /function renderBandListItemSingerEditor\(item, list\)[\s\S]*?if \(!isBandListEditor\(list\)\)/,
+  "Solo el creador o administrador debe ver los controles de edición."
+);
+assert.match(listSingerViewSource, /data-save-list-song-singers/);
+assert.match(listSingerViewSource, /Cantantes habituales:/);
+assert.match(listSingerViewSource, /assigned\.forEach\(singer => \{[\s\S]*?Integrante anterior/);
+assert.match(listSingerAuthSource, /bandListItemSingersMap = \{\};/);
+assert.match(listSingerRealtimeSource, /band_list_item_singers:\s*"lists"/);
+
+const listSingerFormatterContext = {
+  bandListItemSingersMap: {
+    "item-1": [
+      { singer_user_id: "u1", singer_name: "Ana" },
+      { singer_user_id: "u2", singer_name: "<b>Juan</b>" }
+    ],
+    "item-2": []
+  },
+  escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    })[character]);
+  }
+};
+const listSingerHelperStart = listSingerViewSource.indexOf("function getBandListItemSingers(listItemId)");
+const listSingerHelperEnd = listSingerViewSource.indexOf("\nfunction getListSongs(", listSingerHelperStart);
+const listSingerFormatStart = listSingerViewSource.indexOf("function formatBandListItemSingers(item)");
+const listSingerFormatEnd = listSingerViewSource.indexOf("\nfunction buildBandListItemSingerOptions(", listSingerFormatStart);
+vm.runInNewContext(
+  listSingerViewSource.slice(listSingerHelperStart, listSingerHelperEnd) +
+  listSingerViewSource.slice(listSingerFormatStart, listSingerFormatEnd) +
+  "\nglobalThis.__format = formatBandListItemSingers;",
+  listSingerFormatterContext,
+  { filename: "src/lists-view.js#singer-format-tests" }
+);
+assert.equal(listSingerFormatterContext.__format({ id: "item-1" }), "Ana, &lt;b&gt;Juan&lt;/b&gt;");
+assert.equal(listSingerFormatterContext.__format({ id: "item-2" }), "Sin cantante registrado");

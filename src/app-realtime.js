@@ -3,6 +3,7 @@
 const BANDABASE_REALTIME_TABLE_DOMAINS = Object.freeze({
   audit_log: "admin",
   band_list_items: "lists",
+  band_list_item_singers: "lists",
   band_list_managers: "lists",
   band_lists: "lists",
   band_members: "members",

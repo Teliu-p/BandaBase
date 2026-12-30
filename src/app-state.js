@@ -110,6 +110,7 @@ let initializingUserId = null;
 let currentBandLists = [];
 let bandListItemsMap = {};
 let bandListManagersMap = {};
+let bandListItemSingersMap = {};
 let currentBandList = null;
 
 

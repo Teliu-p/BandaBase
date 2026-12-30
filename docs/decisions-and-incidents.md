@@ -422,3 +422,12 @@ Registrar fecha, síntoma visible, causa raíz confirmada (o marcarla como hipó
 
 
 - **Integración PR #168:** la prioridad género → intensidad → color → título quedó integrada en `ff86c2139ee66716a7f6fc9ce13feafc9c8b00bb`. Tests post-merge [52693407519](https://github.com/Teliu-p/BandaBase/actions/runs/52693407519) y Pages [52693405845](https://github.com/Teliu-p/BandaBase/actions/runs/52693405845) fueron exitosos; no hubo cambios de datos ni esquema de Supabase.
+
+
+### 2026-12-30 — intérpretes reales por canción y fecha en Listas
+
+- Decisión: registrar intérprete(s) como relación hija de la ocurrencia band_list_items de tipo song, no en songs ni en song_singers. Una misma canción puede tener cantantes distintos en cada Lista; la ficha mantiene sus cantantes habituales.
+- band_list_item_singers guarda singer_user_id y singer_name como snapshot. El UUID permite estadísticas por integrante; el nombre queda estable aunque cambie el perfil o el miembro deje la banda.
+- La edición está disponible para creador/admin de la Lista, coherente con la política vigente de edición de ítems de canción. Admite varios cantantes. Se permite conservar/quitar cantantes ya registrados aunque queden inactivos; solo pueden agregarse integrantes activos de la misma banda.
+- La escritura usa RPC SECURITY INVOKER, RLS SELECT/INSERT/DELETE y trigger que valida el item padre y reescribe el snapshot. No se concede UPDATE directo ni acceso anon/PUBLIC. La tabla hija se incluye en Realtime.
+- Cobertura: varios cantantes, snapshot inmutable, miembro inactivo/de otra banda, editor no autorizado, IDs repetidos, item que no sea canción, nombre enviado falsificado y quitar todos. CI SQL usa PostgreSQL 17 desechable; no sustituye una validación manual multiusuario en producción.
