@@ -187,11 +187,11 @@ END;
 $roster$;
 
 -- Preserve a legacy account-only record while adding manual people to the same song.
-PERFORM * FROM public.replace_band_list_item_singers(
+SELECT * FROM public.replace_band_list_item_singers(
   '00000000-0000-4000-8000-000000000031',
   ARRAY['00000000-0000-4000-8000-000000000015'::uuid]
 );
-PERFORM * FROM public.replace_band_list_item_performers(
+SELECT * FROM public.replace_band_list_item_performers(
   '00000000-0000-4000-8000-000000000031',
   ARRAY[
     '00000000-0000-4000-8000-000000000050'::uuid,
@@ -283,6 +283,29 @@ BEGIN
   );
 END;
 $inactive$;
+
+-- A roster can only be linked to an active account from this same band.
+DO $link_validation$
+DECLARE v_failed boolean := false;
+BEGIN
+  BEGIN
+    UPDATE public.band_people
+    SET linked_user_id='00000000-0000-4000-8000-000000000013'
+    WHERE id='00000000-0000-4000-8000-000000000050';
+  EXCEPTION WHEN OTHERS THEN v_failed := true;
+  END;
+  IF NOT v_failed THEN RAISE EXCEPTION 'FAIL: an inactive auth member was linked.'; END IF;
+
+  v_failed := false;
+  BEGIN
+    UPDATE public.band_people
+    SET linked_user_id='00000000-0000-4000-8000-000000000014'
+    WHERE id='00000000-0000-4000-8000-000000000050';
+  EXCEPTION WHEN OTHERS THEN v_failed := true;
+  END;
+  IF NOT v_failed THEN RAISE EXCEPTION 'FAIL: an account from another band was linked.'; END IF;
+END;
+$link_validation$;
 
 -- Only owner/admin manage the roster, and members from other bands cannot read it.
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000015',true);
