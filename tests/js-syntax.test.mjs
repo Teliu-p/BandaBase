@@ -3987,7 +3987,7 @@ assert.match(
 );
 assert.match(listSingerViewSource, /data-save-list-song-performers/);
 assert.match(listSingerViewSource, /Cantantes habituales:/);
-assert.match(listSingerViewSource, /assigned\.forEach\(singer => \{[\s\S]*?Integrante anterior/);
+assert.match(listSingerViewSource, /assigned\.filter\(singer => !singer\.band_person_id\)\.forEach\(singer => \{[\s\S]*?Integrante anterior/);
 assert.match(listSingerAuthSource, /bandListItemSingersMap = \{\};/);
 assert.match(listSingerRealtimeSource, /band_list_item_singers:\s*"lists"/);
 
