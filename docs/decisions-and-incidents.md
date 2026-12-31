@@ -440,3 +440,8 @@ Registrar fecha, síntoma visible, causa raíz confirmada (o marcarla como hipó
 - El nombre de una actuación es snapshot: renombrar a una persona modifica futuras asignaciones, no los nombres históricos. Desactivar conserva actuaciones anteriores y bloquea nuevas; no hay hard delete.
 - Se mantiene compatibilidad con registros legacy de `band_list_item_singers` que solo contengan `singer_user_id`; el RPC nuevo modifica solo registros de plantel.
 - La cuenta de Abril se desactivó en `band_members` (active=false), sin borrar `auth.users` ni contenido histórico. La otra cuenta activa detectada no se modificó.
+
+### 2026-12-31 — criterio de recuento del Historial de Listas
+
+- El historial cuenta una sola interpretación por canción y Lista. Si una canción se repite dentro de un enganchado (por ejemplo, apertura y cierre), las dos posiciones se mantienen en la Lista pero se agrupan para estadísticas y fechas.
+- La vista Historial vive dentro de Listas y se deriva de las relaciones existentes `band_lists`, `band_list_items` y `band_list_item_singers`; no duplica datos ni requiere migración.
