@@ -4075,6 +4075,7 @@ const listHistoryContext = {
     "item-d": [{ singer_name: "Evelyn" }]
   },
   getBandListItems: listId => listHistoryContext.bandListItemsMap[listId] || [],
+  getBandListItemSingers: itemId => listHistoryContext.bandListItemSingersMap[itemId] || [],
   document: { addEventListener() {} },
   escapeHtml: value => String(value ?? "").replace(/[&<>"]/g, character => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
