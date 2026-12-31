@@ -254,3 +254,11 @@ Las cuatro RPC usan SECURITY INVOKER y EXECUTE se concede a authenticated, no a 
 - `replace_band_list_item_performers(uuid, uuid[])` es SECURITY INVOKER. Solo creador/admin de la Lista lo ejecuta; valida integrantes activos del plantel para nuevas asignaciones. Una persona desactivada puede permanecer o quitarse de una fecha anterior, pero no asignarse a una nueva.
 - `replace_band_list_item_singers(uuid, uuid[])` y los registros legacy user-only se conservan por compatibilidad. El nuevo RPC borra/reemplaza solo filas con `band_person_id` y mantiene filas antiguas con `band_person_id IS NULL`.
 - La tabla de actuaciones no concede UPDATE directo ni acceso a anon/PUBLIC; RLS permite SELECT a miembros y INSERT/DELETE al creador/admin de la Lista. El snapshot se fija en PostgreSQL, no se acepta un nombre arbitrario enviado por el navegador.
+
+
+## Historial de interpretaciones en Listas
+
+- `src/lists-history.js` deriva el historial en cliente desde `currentBandLists`, `bandListItemsMap`, `bandListItemSingersMap` y `allSongs`; no introduce una tabla ni una copia persistente de estadísticas.
+- La identidad de una interpretación es la pareja Lista + canción (`list_id`, `song_id`). Si la misma canción aparece varias veces en una Lista —por ejemplo, al principio y al final de un enganchado— se agrupa en una sola actuación y se combinan los nombres de intérpretes asignados a sus posiciones.
+- La fecha se obtiene del sufijo `DD/MM/YYYY` del título de Lista y, como respaldo, de `created_at`. El historial muestra recuento, fechas, listas e intérpretes, con filtros por texto, cantante y género.
+- El script se carga después de los módulos de Listas y se inicializa con `DOMContentLoaded`; no cambia RLS, esquema ni permisos.
