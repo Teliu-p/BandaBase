@@ -4065,14 +4065,16 @@ const listHistoryContext = {
       { id: "item-c", item_type: "song", song_id: "song-other", position: 3 }
     ],
     "service-2": [
-      { id: "item-d", item_type: "song", song_id: "song-medley", position: 1 }
+      { id: "item-d", item_type: "song", song_id: "song-medley", position: 1 },
+      { id: "item-e", item_type: "song", song_id: "song-archived", title: "Canción fuera del catálogo", position: 2 }
     ]
   },
   bandListItemSingersMap: {
     "item-a": [{ singer_name: "Santy" }],
     "item-b": [{ singer_name: "Santy" }],
     "item-c": [{ singer_name: "Evelyn" }],
-    "item-d": [{ singer_name: "Evelyn" }]
+    "item-d": [{ singer_name: "Evelyn" }],
+    "item-e": [{ singer_name: "Noe" }]
   },
   getBandListItems: listId => listHistoryContext.bandListItemsMap[listId] || [],
   getBandListItemSingers: itemId => listHistoryContext.bandListItemSingersMap[itemId] || [],
@@ -4095,10 +4097,11 @@ assert.deepEqual(
   ["Santy"],
   "Los cantantes de las dos posiciones duplicadas deben quedar unidos en una sola actuación."
 );
+assert.equal(listHistory.some(entry => entry.song.name === "Canción fuera del catálogo"), true, "Las actuaciones deben seguir visibles aunque la canción ya no esté en el catálogo activo.");
 assert.equal(
   listHistory.reduce((sum, entry) => sum + entry.count, 0),
-  3,
-  "El total debe contar interpretaciones únicas por canción y lista."
+  4,
+  "El total debe contar interpretaciones únicas por canción y lista, conservando las que ya no aparecen en el catálogo."
 );
 const listHistoryMarkup = readFileSync(indexPath, "utf8");
 assert.match(listHistoryMarkup, /id="showListHistoryTabBtn"/);
