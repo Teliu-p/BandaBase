@@ -132,3 +132,30 @@ function showBandListsHistory(showHistory) {
   document.getElementById("showListHistoryTabBtn")?.classList.toggle("active", showHistory);
   if (showHistory) renderBandListHistory();
 }
+
+function initializeBandListsHistoryUI() {
+  const listsTab = document.getElementById("showListsTabBtn");
+  const historyTab = document.getElementById("showListHistoryTabBtn");
+  if (!listsTab || !historyTab || listsTab.dataset.initialized) return;
+
+  listsTab.dataset.initialized = "true";
+  listsTab.addEventListener("click", () => {
+    listsTab.setAttribute("aria-selected", "true");
+    historyTab.setAttribute("aria-selected", "false");
+    showBandListsHistory(false);
+  });
+  historyTab.addEventListener("click", () => {
+    listsTab.setAttribute("aria-selected", "false");
+    historyTab.setAttribute("aria-selected", "true");
+    showBandListsHistory(true);
+  });
+
+  ["listHistorySearch", "listHistorySingerFilter", "listHistoryGenreFilter"].forEach(id => {
+    document.getElementById(id)?.addEventListener(
+      id === "listHistorySearch" ? "input" : "change",
+      renderBandListHistory
+    );
+  });
+}
+
+document.addEventListener("DOMContentLoaded", initializeBandListsHistoryUI);
