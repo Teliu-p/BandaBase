@@ -127,3 +127,9 @@ BandaBase organiza el trabajo musical de una banda de iglesia: catálogo, prepar
 - La comprobación de cliente mejora el mensaje antes de subir, pero la defensa efectiva de las subidas autenticadas está en PostgreSQL/Storage. No reemplazar ni debilitar las políticas RLS preexistentes.
 - Los audios de Materiales con clave local `local:` se almacenan en la biblioteca del equipo anfitrión y no consumen la cuota de Supabase. La opción «Preparar para reproducir» crea además una copia completa en OPFS del navegador/dispositivo del integrante. Estas copias son locales a cada cuenta, origen, navegador y dispositivo; no se comparten ni se replican automáticamente entre integrantes.
 - La cuota no representa una protección absoluta contra operaciones privilegiadas con `service_role`, el Dashboard/Studio ni proyectos añadidos fuera de los flujos autenticados de BandaBase. No prometer que cubre esos caminos.
+
+
+### Historial de interpretaciones dentro de Listas
+
+- La sección Listas incluye una vista Historial derivada de las Listas vigentes: por canción muestra cantidad de interpretaciones, fechas/listas y cantantes de cada fecha, con búsqueda y filtros por cantante y género.
+- Una misma canción repetida dentro de una misma Lista (por ejemplo, al principio y al final de un enganchado) cuenta como una sola interpretación para esa fecha. Se conservan ambas posiciones originales en la Lista.
