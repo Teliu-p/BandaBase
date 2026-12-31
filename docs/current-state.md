@@ -451,3 +451,11 @@ La inspección de Supabase encontró la publicación `supabase_realtime` sin tab
 - Se implementa en `src/lists-history.js` una vista derivada desde las Listas, sin tabla nueva ni escritura a Supabase. Presenta recuentos por canción, fechas/listas e intérpretes; permite buscar y filtrar por cantante y género.
 - Criterio de recuento: una interpretación por pareja Lista + canción. Repetir la canción dentro de un enganchado en la misma Lista no suma una segunda actuación; se conservan las posiciones de la Lista y se agrupan los intérpretes.
 - La rama de trabajo es `codex/historial-listas`, basada en el HEAD verificado de `main` `55fb1f36dda0d8ba6b8c5f5b9d895d559d079139`. CI y Pages de esta rama aún deben verificarse; no está integrada ni publicada.
+
+
+## 2026-12-31 — Historial de interpretaciones integrado (PR #174)
+
+- La vista Historial quedó integrada en main mediante `3f2a7c589372d5a84dee356045f9ca4e403f3003`.
+- El historial deriva los datos de las listas actuales y cuenta una sola interpretación por canción y Lista. Repeticiones dentro de un enganchado se agrupan sin alterar las posiciones originales.
+- La prueba de regresión cubre deduplicación por Lista y conservación de actuaciones cuya canción ya no aparece en el catálogo activo. La suite completa de PR pasó en [run 53053005836](https://github.com/Teliu-p/BandaBase/actions/runs/53053005836).
+- El workflow post-merge de main y el deploy de Pages para el SHA integrado están pendientes de verificación en esta fotografía.
