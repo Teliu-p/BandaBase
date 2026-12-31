@@ -96,3 +96,10 @@
 - El selector de cantantes de Listas usa nombres del plantel y admite varios. Registros antiguos solo por `singer_user_id` se preservan; el RPC nuevo solo reemplaza filas con `band_person_id`.
 - Producción: migración real `20261230200701` aplicada; RLS/grants/Realtime verificados y prueba transaccional de alta/asignación revertida. La tabla `band_people` permanece vacía hasta que el usuario cargue los nombres.
 - PR [#172](https://github.com/Teliu-p/BandaBase/pull/172), merge SHA `adcbc430e0e3b7e593151b2faab6e0a342986e3b`; Tests post-merge [52831025521](https://github.com/Teliu-p/BandaBase/actions/runs/52831025521) y Pages [52831023732](https://github.com/Teliu-p/BandaBase/actions/runs/52831023732) exitosos. El plantel está vacío hasta que el usuario cargue nombres.
+
+
+## 2026-12-31 — Historial de interpretaciones dentro de Listas (PR #174)
+
+- PR [#174](https://github.com/Teliu-p/BandaBase/pull/174) agrega una vista Historial derivada, con búsqueda y filtros por cantante/género. No agrega esquema ni modifica Supabase.
+- Se cuenta una interpretación por canción y Lista; repeticiones de la misma canción dentro de un enganchado no suman dos veces. Las posiciones originales permanecen intactas.
+- Rama `codex/historial-listas`; HEAD actual registrado en la PR. CI de GitHub Actions en curso al actualizar este handoff; Pages no se ha desplegado porque el cambio aún no está integrado.
