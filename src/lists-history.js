@@ -22,8 +22,11 @@ function buildBandListHistory() {
       .filter(item => item.item_type === "song" && item.song_id)
       .sort((a, b) => Number(a.position || 0) - Number(b.position || 0))
       .forEach(item => {
-        const song = songsById.get(item.song_id);
-        if (!song) return;
+        const song = songsById.get(item.song_id) || {
+          id: item.song_id,
+          name: item.title || "Canción",
+          genre: []
+        };
 
         let entry = historyBySong.get(item.song_id);
         if (!entry) {
