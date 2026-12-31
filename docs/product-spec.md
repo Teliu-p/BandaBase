@@ -45,6 +45,13 @@ BandaBase organiza el trabajo musical de una banda de iglesia: catálogo, prepar
 - Una persona del plantel puede vincularse más adelante con una cuenta activa de la misma banda. Vincularla no le concede acceso por sí solo ni altera actuaciones anteriores; sirve para relacionar el historial con esa cuenta en consultas futuras.
 - Solo owner/admin administra los nombres del plantel. Solo quien creó una Lista o un administrador modifica los intérpretes de sus canciones. Desactivar a una persona conserva sus actuaciones anteriores, pero impide asignarla a nuevas.
 
+
+
+### Historial de interpretaciones dentro de Listas
+
+- La sección Listas incluye una vista Historial derivada de las Listas vigentes: por canción muestra cantidad de interpretaciones, fechas/listas y cantantes de cada fecha, con búsqueda y filtros por cantante y género.
+- Una misma canción repetida dentro de una misma Lista (por ejemplo, al principio y al final de un enganchado) cuenta como una sola interpretación para esa fecha. Se conservan ambas posiciones originales en la Lista.
+
 ## 5. Propuestas y votaciones
 
 - Propuestas representan decisiones generales de la banda, no solamente decisiones de canciones.
@@ -127,9 +134,3 @@ BandaBase organiza el trabajo musical de una banda de iglesia: catálogo, prepar
 - La comprobación de cliente mejora el mensaje antes de subir, pero la defensa efectiva de las subidas autenticadas está en PostgreSQL/Storage. No reemplazar ni debilitar las políticas RLS preexistentes.
 - Los audios de Materiales con clave local `local:` se almacenan en la biblioteca del equipo anfitrión y no consumen la cuota de Supabase. La opción «Preparar para reproducir» crea además una copia completa en OPFS del navegador/dispositivo del integrante. Estas copias son locales a cada cuenta, origen, navegador y dispositivo; no se comparten ni se replican automáticamente entre integrantes.
 - La cuota no representa una protección absoluta contra operaciones privilegiadas con `service_role`, el Dashboard/Studio ni proyectos añadidos fuera de los flujos autenticados de BandaBase. No prometer que cubre esos caminos.
-
-
-### Historial de interpretaciones dentro de Listas
-
-- La sección Listas incluye una vista Historial derivada de las Listas vigentes: por canción muestra cantidad de interpretaciones, fechas/listas y cantantes de cada fecha, con búsqueda y filtros por cantante y género.
-- Una misma canción repetida dentro de una misma Lista (por ejemplo, al principio y al final de un enganchado) cuenta como una sola interpretación para esa fecha. Se conservan ambas posiciones originales en la Lista.
