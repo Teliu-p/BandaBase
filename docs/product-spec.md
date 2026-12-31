@@ -45,6 +45,13 @@ BandaBase organiza el trabajo musical de una banda de iglesia: catálogo, prepar
 - Una persona del plantel puede vincularse más adelante con una cuenta activa de la misma banda. Vincularla no le concede acceso por sí solo ni altera actuaciones anteriores; sirve para relacionar el historial con esa cuenta en consultas futuras.
 - Solo owner/admin administra los nombres del plantel. Solo quien creó una Lista o un administrador modifica los intérpretes de sus canciones. Desactivar a una persona conserva sus actuaciones anteriores, pero impide asignarla a nuevas.
 
+
+
+### Historial de interpretaciones dentro de Listas
+
+- La sección Listas incluye una vista Historial derivada de las Listas vigentes: por canción muestra cantidad de interpretaciones, fechas/listas y cantantes de cada fecha, con búsqueda y filtros por cantante y género.
+- Una misma canción repetida dentro de una misma Lista (por ejemplo, al principio y al final de un enganchado) cuenta como una sola interpretación para esa fecha. Se conservan ambas posiciones originales en la Lista.
+
 ## 5. Propuestas y votaciones
 
 - Propuestas representan decisiones generales de la banda, no solamente decisiones de canciones.

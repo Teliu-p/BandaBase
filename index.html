@@ -1967,6 +1967,11 @@ layout: null
       </div>
 
 
+      <div class="list-history-tabs" role="tablist" aria-label="Vistas de Listas">
+        <button id="showListsTabBtn" type="button" class="btn btn-subtle active" role="tab" aria-selected="true">Listas</button>
+        <button id="showListHistoryTabBtn" type="button" class="btn btn-subtle" role="tab" aria-selected="false">Historial</button>
+      </div>
+
       <form
         id="bandListForm"
         class="lists-form hidden"
@@ -2042,6 +2047,28 @@ layout: null
 
       <div id="listsBrowser">
         <div id="listsList" class="lists-list"></div>
+      </div>
+
+
+      <div id="listsHistory" class="hidden">
+        <div class="form-card">
+          <div id="listHistorySummary" class="list-history-summary"></div>
+          <div class="list-history-filters">
+            <label class="form-group">
+              <span>Buscar canción</span>
+              <input id="listHistorySearch" type="search" placeholder="Título, artista, cantante o género..." autocomplete="off">
+            </label>
+            <label class="form-group">
+              <span>Cantante</span>
+              <select id="listHistorySingerFilter"><option value="">Todos los cantantes</option></select>
+            </label>
+            <label class="form-group">
+              <span>Género</span>
+              <select id="listHistoryGenreFilter"><option value="">Todos los géneros</option></select>
+            </label>
+          </div>
+        </div>
+        <div id="listsHistoryContent" class="list-history-results"></div>
       </div>
 
 
@@ -2616,6 +2643,7 @@ layout: null
 <script src="src/app-navigation.js?v={{ site.github.build_revision }}"></script>
 <script src="src/app-auth.js?v={{ site.github.build_revision }}"></script>
 <script src="src/app-realtime.js?v={{ site.github.build_revision }}"></script>
+<script src="src/lists-history.js?v={{ site.github.build_revision }}"></script>
 <script src="src/app-update-state.js?v={{ site.github.build_revision }}"></script>
 <script src="src/app-update.js?v={{ site.github.build_revision }}"></script>
 

@@ -4045,3 +4045,65 @@ assert.match(manualRosterAuthSource, /allBandPeople = \[\];/);
 assert.match(manualRosterAuthSource, /"bandPeopleList"/);
 assert.match(manualRosterHtml, /id="bandPeopleForm"/);
 assert.match(manualRosterHtml, /Plantel musical para las Listas/);
+
+
+// List history counts a song once per service/list, even when a medley repeats it.
+const listHistorySource = readFileSync(join(srcDir, "lists-history.js"), "utf8");
+const listHistoryContext = {
+  currentBandLists: [
+    { id: "service-1", title: "Culto 10hs - 13/12/2026", created_at: "2026-12-13T12:00:00Z" },
+    { id: "service-2", title: "Culto 10hs - 20/12/2026", created_at: "2026-12-20T12:00:00Z" }
+  ],
+  allSongs: [
+    { id: "song-medley", name: "Celebrad a Cristo, celebrad", genre: ["Gospel/Soul/Funk"] },
+    { id: "song-other", name: "Otra canción", genre: ["Pop Rock"] }
+  ],
+  bandListItemsMap: {
+    "service-1": [
+      { id: "item-a", item_type: "song", song_id: "song-medley", position: 1 },
+      { id: "item-b", item_type: "song", song_id: "song-medley", position: 2 },
+      { id: "item-c", item_type: "song", song_id: "song-other", position: 3 }
+    ],
+    "service-2": [
+      { id: "item-d", item_type: "song", song_id: "song-medley", position: 1 },
+      { id: "item-e", item_type: "song", song_id: "song-archived", title: "Canción fuera del catálogo", position: 2 }
+    ]
+  },
+  bandListItemSingersMap: {
+    "item-a": [{ singer_name: "Santy" }],
+    "item-b": [{ singer_name: "Santy" }],
+    "item-c": [{ singer_name: "Evelyn" }],
+    "item-d": [{ singer_name: "Evelyn" }],
+    "item-e": [{ singer_name: "Noe" }]
+  },
+  getBandListItems: listId => listHistoryContext.bandListItemsMap[listId] || [],
+  getBandListItemSingers: itemId => listHistoryContext.bandListItemSingersMap[itemId] || [],
+  document: { addEventListener() {} },
+  escapeHtml: value => String(value ?? "").replace(/[&<>"]/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
+  })[character])
+};
+vm.runInNewContext(
+  listHistorySource + "\nglobalThis.__testBuildListHistory = buildBandListHistory;",
+  listHistoryContext,
+  { filename: "src/lists-history.js#tests" }
+);
+const listHistory = listHistoryContext.__testBuildListHistory();
+const medleyHistory = listHistory.find(entry => entry.song.id === "song-medley");
+assert.equal(medleyHistory.count, 2, "Una canción repetida dentro del mismo enganchado/culto debe contar una sola vez.");
+assert.equal(medleyHistory.performances.length, 2);
+assert.deepEqual(
+  Array.from(medleyHistory.performances[1].singers),
+  ["Santy"],
+  "Los cantantes de las dos posiciones duplicadas deben quedar unidos en una sola actuación."
+);
+assert.equal(listHistory.some(entry => entry.song.name === "Canción fuera del catálogo"), true, "Las actuaciones deben seguir visibles aunque la canción ya no esté en el catálogo activo.");
+assert.equal(
+  listHistory.reduce((sum, entry) => sum + entry.count, 0),
+  4,
+  "El total debe contar interpretaciones únicas por canción y lista, conservando las que ya no aparecen en el catálogo."
+);
+const listHistoryMarkup = readFileSync(indexPath, "utf8");
+assert.match(listHistoryMarkup, /id="showListHistoryTabBtn"/);
+assert.match(listHistoryMarkup, /id="listsHistoryContent"/);
+assert.match(listHistoryMarkup, /src\/lists-history\.js/);

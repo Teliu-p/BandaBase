@@ -141,6 +141,14 @@ async function refreshBandListData() {
 
   syncSongsRepertoireFromLists();
 
+  if (
+    typeof renderBandListHistory === "function" &&
+    document.getElementById("listsHistory") &&
+    !document.getElementById("listsHistory").classList.contains("hidden")
+  ) {
+    renderBandListHistory();
+  }
+
   return {
     data: currentBandLists,
     error: null

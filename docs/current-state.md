@@ -444,3 +444,10 @@ La inspección de Supabase encontró la publicación `supabase_realtime` sin tab
 - Prioridad aplicada: género (secuencia acordada) → intensidad válida ascendente 1–5 (sin valor al final) → color (sin color al final) → título ascendente.
 - Tests post-merge [52693407519](https://github.com/Teliu-p/BandaBase/actions/runs/52693407519) y Pages [52693405845](https://github.com/Teliu-p/BandaBase/actions/runs/52693405845) terminaron correctamente para el mismo SHA.
 - No se modificaron canciones, datos ni esquema de Supabase.
+
+
+## 2026-12-31 — Historial de interpretaciones dentro de Listas (PR en preparación)
+
+- Se implementa en `src/lists-history.js` una vista derivada desde las Listas, sin tabla nueva ni escritura a Supabase. Presenta recuentos por canción, fechas/listas e intérpretes; permite buscar y filtrar por cantante y género.
+- Criterio de recuento: una interpretación por pareja Lista + canción. Repetir la canción dentro de un enganchado en la misma Lista no suma una segunda actuación; se conservan las posiciones de la Lista y se agrupan los intérpretes.
+- La rama de trabajo es `codex/historial-listas`, basada en el HEAD verificado de `main` `55fb1f36dda0d8ba6b8c5f5b9d895d559d079139`. CI y Pages de esta rama aún deben verificarse; no está integrada ni publicada.
