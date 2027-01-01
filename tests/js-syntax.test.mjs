@@ -4161,9 +4161,9 @@ vm.runInNewContext(
   { filename: "src/lists-history.js#tests" }
 );
 const historyResult = historyContext.__testHistory.buildBandListHistory();
-assert.equal(historyResult.history.length, 2, "El historial debe distinguir las canciones por ID.");
+assert.equal(historyResult.length, 2, "El historial debe distinguir las canciones por ID.");
 assert.equal(
-  historyResult.history.find(entry => entry.song.id === "song-a").count,
+  historyResult.find(entry => entry.song.id === "song-a").count,
   2,
   "Una canción repetida dos veces dentro de una misma Lista debe contar una sola actuación en esa fecha."
 );
