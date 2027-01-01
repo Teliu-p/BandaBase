@@ -4150,7 +4150,7 @@ const historyContext = {
   currentBandLists: historyLists,
   getBandListItems: listId => historyItems[listId] || [],
   getBandListItemSingers: itemId => historySingers[itemId] || [],
-  document: { getElementById: id => historyElements[id] || null },
+  document: { getElementById: id => historyElements[id] || null, addEventListener() {} },
   escapeHtml: value => String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[character])
