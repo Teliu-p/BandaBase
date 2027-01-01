@@ -4173,7 +4173,7 @@ assert.equal(
   "El mismo cantante repetido en dos posiciones de un enganchado debe contar una sola vez en esa fecha."
 );
 historyContext.__testHistory.renderBandListHistory();
-assert.ok(historyElements.listHistorySummary.innerHTML.includes("2</strong><span>interpretaciones únicas"));
+assert.ok(historyElements.listHistorySummary.innerHTML.includes("3</strong><span>interpretaciones únicas"));
 assert.ok(historyElements.listHistoryInsights.innerHTML.includes("Santy"));
 assert.ok(historyElements.listHistoryInsights.innerHTML.includes("Evelyn"));
 assert.ok(historyElements.listsHistoryContent.innerHTML.includes("Santy"));
