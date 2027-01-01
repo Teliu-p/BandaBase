@@ -260,5 +260,7 @@ Las cuatro RPC usan SECURITY INVOKER y EXECUTE se concede a authenticated, no a 
 
 - `src/lists-history.js` deriva el historial en cliente desde `currentBandLists`, `bandListItemsMap`, `bandListItemSingersMap` y `allSongs`; no introduce una tabla ni una copia persistente de estadísticas.
 - La identidad de una interpretación es la pareja Lista + canción (`list_id`, `song_id`). Si la misma canción aparece varias veces en una Lista —por ejemplo, al principio y al final de un enganchado— se agrupa en una sola actuación y se combinan los nombres de intérpretes asignados a sus posiciones.
-- La fecha se obtiene del sufijo `DD/MM/YYYY` del título de Lista y, como respaldo, de `created_at`. El historial muestra recuento, fechas, listas e intérpretes, con filtros por texto, cantante y género.
+- La fecha se obtiene del sufijo `DD/MM/YYYY` del título de Lista y, como respaldo, de `created_at`. El módulo agrega estadísticas derivadas por cantante (actuaciones, canciones distintas y detalle de canciones), género (etiquetas potencialmente superpuestas), frecuencia de repetición y fecha/Lista.
+- El catálogo por canción muestra actuaciones únicas y recuento individual por cantante; filtros de texto/cantante/género solo afectan al catálogo, no al resumen global. El mismo cantante se deduplica dentro de una actuación canción/Lista.
+- La UI usa `--bb-surface`, `--bb-surface-raised`, `--bb-surface-inset`, `--bb-border` y `--bb-text*` del tema oscuro; evita tokens genéricos `--surface`/`--card` que caen en fondos blancos.
 - El script se carga después de los módulos de Listas y se inicializa con `DOMContentLoaded`; no cambia RLS, esquema ni permisos.
