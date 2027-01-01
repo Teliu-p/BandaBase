@@ -12,115 +12,268 @@ function getBandListHistoryDateLabel(list) {
     : "Fecha no disponible";
 }
 
+function getBandListHistoryGenres(song) {
+  const values = Array.isArray(song?.genre) ? song.genre : song?.genre ? [song.genre] : [];
+  return [...new Set(values.map(value => String(value || "").trim()).filter(Boolean))];
+}
+
 function buildBandListHistory() {
   const songsById = new Map((allSongs || []).map(song => [song.id, song]));
   const historyBySong = new Map();
+  const listSummaries = [];
 
   (currentBandLists || []).forEach(list => {
     const seenInList = new Map();
-    getBandListItems(list.id)
+    const items = getBandListItems(list.id)
       .filter(item => item.item_type === "song" && item.song_id)
-      .sort((a, b) => Number(a.position || 0) - Number(b.position || 0))
-      .forEach(item => {
-        const song = songsById.get(item.song_id) || {
-          id: item.song_id,
-          name: item.title || "Canción",
-          genre: []
+      .sort((a, b) => Number(a.position || 0) - Number(b.position || 0));
+
+    items.forEach(item => {
+      const song = songsById.get(item.song_id) || {
+        id: item.song_id,
+        name: item.title || "Canción",
+        genre: []
+      };
+
+      let entry = historyBySong.get(item.song_id);
+      if (!entry) {
+        entry = { song, performances: [] };
+        historyBySong.set(item.song_id, entry);
+      }
+
+      let performance = seenInList.get(item.song_id);
+      if (!performance) {
+        performance = {
+          listId: list.id,
+          listTitle: list.title || "Lista",
+          date: getBandListHistoryDate(list),
+          dateLabel: getBandListHistoryDateLabel(list),
+          singers: new Map(),
+          positions: []
         };
+        seenInList.set(item.song_id, performance);
+        entry.performances.push(performance);
+      }
 
-        let entry = historyBySong.get(item.song_id);
-        if (!entry) {
-          entry = { song, performances: [] };
-          historyBySong.set(item.song_id, entry);
+      performance.positions.push(Number(item.position || 0));
+      getBandListItemSingers(item.id).forEach(singer => {
+        const name = String(singer.singer_name || "").trim();
+        if (!name) return;
+        const key = singer.band_person_id || singer.singer_user_id || name.toLocaleLowerCase("es");
+        if (!performance.singers.has(key)) {
+          performance.singers.set(key, { name, personId: singer.band_person_id || null });
         }
-
-        let performance = seenInList.get(item.song_id);
-        if (!performance) {
-          performance = {
-            listId: list.id,
-            listTitle: list.title || "Lista",
-            date: getBandListHistoryDate(list),
-            dateLabel: getBandListHistoryDateLabel(list),
-            singers: new Set()
-          };
-          seenInList.set(item.song_id, performance);
-          entry.performances.push(performance);
-        }
-
-        getBandListItemSingers(item.id).forEach(singer => {
-          const name = String(singer.singer_name || "").trim();
-          if (name) performance.singers.add(name);
-        });
       });
+    });
+
+    listSummaries.push({
+      id: list.id,
+      title: list.title || "Lista",
+      date: getBandListHistoryDate(list),
+      dateLabel: getBandListHistoryDateLabel(list),
+      performances: seenInList.size,
+      rawSongItems: items.length
+    });
   });
 
-  return [...historyBySong.values()].map(entry => ({
-    song: entry.song,
-    performances: entry.performances.sort((a, b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0)),
-    count: entry.performances.length,
-    lastDate: entry.performances.reduce((latest, item) => !latest || (item.date?.getTime() || 0) > (latest.date?.getTime() || 0) ? item : latest, null)
-  })).sort((a, b) => b.count - a.count || String(a.song.name || "").localeCompare(String(b.song.name || ""), "es"));
+  const history = [...historyBySong.values()].map(entry => {
+    const performances = entry.performances.sort((a, b) =>
+      (b.date?.getTime() || 0) - (a.date?.getTime() || 0)
+    );
+    const singerCounts = new Map();
+    performances.forEach(performance => {
+      performance.singers.forEach(singer => {
+        const key = singer.personId || singer.name.toLocaleLowerCase("es");
+        const current = singerCounts.get(key) || { name: singer.name, count: 0 };
+        current.count += 1;
+        singerCounts.set(key, current);
+      });
+    });
+    return {
+      song: entry.song,
+      performances,
+      count: performances.length,
+      singerCounts: [...singerCounts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "es")),
+      lastDate: performances[0] || null
+    };
+  }).sort((a, b) =>
+    b.count - a.count || String(a.song.name || "").localeCompare(String(b.song.name || ""), "es")
+  );
+
+  return { history, lists: listSummaries.sort((a, b) =>
+    (a.date?.getTime() || 0) - (b.date?.getTime() || 0)
+  ) };
 }
 
 function renderBandListHistory() {
   const container = document.getElementById("listsHistoryContent");
   if (!container) return;
 
-  const history = buildBandListHistory();
+  const { history, lists } = buildBandListHistory();
   const search = String(document.getElementById("listHistorySearch")?.value || "").trim().toLocaleLowerCase("es");
   const singerFilter = document.getElementById("listHistorySingerFilter")?.value || "";
   const genreFilter = document.getElementById("listHistoryGenreFilter")?.value || "";
 
-  const singers = [...new Set(history.flatMap(entry => entry.performances.flatMap(item => [...item.singers])))].sort((a, b) => a.localeCompare(b, "es"));
-  const genres = [...new Set(history.flatMap(entry => Array.isArray(entry.song.genre) ? entry.song.genre : entry.song.genre ? [entry.song.genre] : []))].sort((a, b) => a.localeCompare(b, "es"));
+  const singerStats = new Map();
+  const genreStats = new Map();
+  const frequency = new Map();
+  const timeline = lists.map(list => ({ ...list }));
+  const totalPerformances = history.reduce((sum, entry) => sum + entry.count, 0);
+
+  history.forEach(entry => {
+    frequency.set(entry.count, (frequency.get(entry.count) || 0) + 1);
+    const genres = getBandListHistoryGenres(entry.song);
+    entry.performances.forEach(performance => {
+      performance.singers.forEach(singer => {
+        const key = singer.personId || singer.name.toLocaleLowerCase("es");
+        const current = singerStats.get(key) || { name: singer.name, performances: 0, songs: new Set(), songCounts: new Map() };
+        current.performances += 1;
+        current.songs.add(entry.song.id);
+        current.songCounts.set(entry.song.id, (current.songCounts.get(entry.song.id) || 0) + 1);
+        singerStats.set(key, current);
+      });
+      genres.forEach(genre => {
+        const current = genreStats.get(genre) || { genre, performances: 0, songs: new Set() };
+        current.performances += 1;
+        current.songs.add(entry.song.id);
+        genreStats.set(genre, current);
+      });
+    });
+  });
+
+  const singers = [...singerStats.values()].sort((a, b) =>
+    b.performances - a.performances || a.name.localeCompare(b.name, "es")
+  );
+  const genres = [...genreStats.values()].sort((a, b) =>
+    b.performances - a.performances || a.genre.localeCompare(b.genre, "es")
+  );
+  const singerNames = singers.map(item => item.name);
+  const genreNames = genres.map(item => item.genre);
 
   const singerSelect = document.getElementById("listHistorySingerFilter");
   const genreSelect = document.getElementById("listHistoryGenreFilter");
   if (singerSelect) {
     const previous = singerSelect.value;
-    singerSelect.innerHTML = '<option value="">Todos los cantantes</option>' + singers.map(name => '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>').join("");
-    singerSelect.value = singers.includes(previous) ? previous : "";
+    singerSelect.innerHTML = '<option value="">Todos los cantantes</option>' +
+      singerNames.map(name => '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>').join("");
+    singerSelect.value = singerNames.includes(previous) ? previous : "";
   }
   if (genreSelect) {
     const previous = genreSelect.value;
-    genreSelect.innerHTML = '<option value="">Todos los géneros</option>' + genres.map(name => '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>').join("");
-    genreSelect.value = genres.includes(previous) ? previous : "";
+    genreSelect.innerHTML = '<option value="">Todos los géneros</option>' +
+      genreNames.map(name => '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>').join("");
+    genreSelect.value = genreNames.includes(previous) ? previous : "";
   }
 
   const filtered = history.filter(entry => {
     const song = entry.song;
-    const songGenres = Array.isArray(song.genre) ? song.genre : song.genre ? [song.genre] : [];
-    const songSingers = entry.performances.flatMap(item => [...item.singers]);
+    const songGenres = getBandListHistoryGenres(song);
+    const songSingers = entry.performances.flatMap(item => [...item.singers.values()].map(singer => singer.name));
     const haystack = [song.name, song.artist, ...songGenres, ...songSingers].join(" ").toLocaleLowerCase("es");
     return (!search || haystack.includes(search)) &&
       (!singerFilter || songSingers.includes(singerFilter)) &&
       (!genreFilter || songGenres.includes(genreFilter));
   });
 
-  const totalPerformances = history.reduce((sum, entry) => sum + entry.count, 0);
-  const uniqueDates = new Set((currentBandLists || []).map(list => list.id)).size;
+  const singerAssignments = [...singerStats.values()].reduce((sum, singer) => sum + singer.performances, 0);
   const summary = document.getElementById("listHistorySummary");
   if (summary) {
-    summary.innerHTML = '<div class="list-history-stat"><strong>' + totalPerformances + '</strong><span>interpretaciones</span></div>' +
-      '<div class="list-history-stat"><strong>' + history.length + '</strong><span>canciones</span></div>' +
-      '<div class="list-history-stat"><strong>' + uniqueDates + '</strong><span>listas</span></div>';
+    summary.innerHTML =
+      '<div class="list-history-stat"><strong>' + totalPerformances + '</strong><span>interpretaciones únicas</span></div>' +
+      '<div class="list-history-stat"><strong>' + history.length + '</strong><span>canciones distintas</span></div>' +
+      '<div class="list-history-stat"><strong>' + lists.length + '</strong><span>listas / fechas</span></div>' +
+      '<div class="list-history-stat"><strong>' + singers.length + '</strong><span>cantantes registrados</span></div>';
+  }
+
+  const insights = document.getElementById("listHistoryInsights");
+  if (insights) {
+    const maxSinger = Math.max(1, ...singers.map(item => item.performances));
+    const singerHtml = singers.length
+      ? '<div class="list-history-singer-grid">' + singers.map(singer => {
+          const songRows = [...singer.songCounts.entries()]
+            .map(([songId, count]) => {
+              const entry = history.find(item => item.song.id === songId);
+              return entry ? { name: entry.song.name || "Canción", count } : null;
+            })
+            .filter(Boolean)
+            .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "es"));
+          return '<article class="list-history-insight-card">' +
+            '<div class="list-history-insight-heading"><strong>' + escapeHtml(singer.name) + '</strong>' +
+            '<span>' + singer.performances + ' interpretaciones · ' + singer.songs.size + ' canciones</span></div>' +
+            '<div class="list-history-bar"><span style="width:' + (singer.performances / maxSinger * 100).toFixed(1) + '%"></span></div>' +
+            '<details><summary>Ver sus canciones y cuántas veces las cantó</summary>' +
+            '<div class="list-history-ranking">' + songRows.map(row =>
+              '<div><span>' + escapeHtml(row.name) + '</span><strong>' + row.count + '</strong></div>'
+            ).join("") + '</div></details></article>';
+        }).join("") + '</div>'
+      : '<p class="list-history-muted">Todavía no hay cantantes registrados en estas Listas.</p>';
+
+    const maxGenre = Math.max(1, ...genres.map(item => item.performances));
+    const genreHtml = genres.length
+      ? '<div class="list-history-ranking">' + genres.map(item =>
+          '<div class="list-history-genre-row"><span>' + escapeHtml(item.genre) + '<small>' + item.songs.size + ' canciones</small></span>' +
+          '<div class="list-history-bar"><span style="width:' + (item.performances / maxGenre * 100).toFixed(1) + '%"></span></div>' +
+          '<strong>' + item.performances + '</strong></div>'
+        ).join("") + '</div><p class="list-history-muted">Los géneros pueden superponerse: una canción con varias etiquetas se cuenta en cada una.</p>'
+      : '<p class="list-history-muted">No hay géneros cargados en las canciones de estas Listas.</p>';
+
+    const frequencyHtml = [...frequency.entries()].sort((a, b) => a[0] - b[0]).map(([times, songs]) =>
+      '<div class="list-history-frequency-item"><strong>' + songs + '</strong><span>' +
+      (songs === 1 ? 'canción' : 'canciones') + ' · ' + times + ' ' + (times === 1 ? 'vez' : 'veces') + '</span></div>'
+    ).join("");
+
+    const timelineHtml = timeline.map(list =>
+      '<div class="list-history-timeline-row"><div><strong>' + escapeHtml(list.dateLabel) + '</strong>' +
+      '<span>' + escapeHtml(list.title) + '</span></div><strong>' + list.performances + '</strong></div>'
+    ).join("");
+
+    const topSongs = history.filter(item => item.count > 1).slice(0, 8);
+    const topSongsHtml = topSongs.length
+      ? '<div class="list-history-ranking">' + topSongs.map(item =>
+          '<div><span>' + escapeHtml(item.song.name || "Canción") + '</span><strong>' + item.count + '</strong></div>'
+        ).join("") + '</div>'
+      : '<p class="list-history-muted">Todavía no hay canciones repetidas.</p>';
+
+    insights.innerHTML =
+      '<div class="list-history-insights-grid">' +
+        '<section class="list-history-insight-section"><h3>Interpretaciones por cantante</h3>' + singerHtml + '</section>' +
+        '<section class="list-history-insight-section"><h3>Frecuencia de las canciones</h3>' +
+          '<div class="list-history-frequency">' + frequencyHtml + '</div>' +
+          '<h4>Canciones más repetidas</h4>' + topSongsHtml + '</section>' +
+        '<section class="list-history-insight-section"><h3>Géneros interpretados</h3>' + genreHtml + '</section>' +
+        '<section class="list-history-insight-section"><h3>Actividad por fecha</h3>' +
+          '<div class="list-history-timeline">' + timelineHtml + '</div></section>' +
+      '</div>';
+  }
+
+  const resultLabel = document.getElementById("listHistoryResultCount");
+  if (resultLabel) {
+    resultLabel.textContent = filtered.length + (filtered.length === 1 ? " canción" : " canciones") +
+      (filtered.length !== history.length ? " · filtradas de " + history.length : "");
   }
 
   container.innerHTML = filtered.length
     ? '<div class="list-history-grid">' + filtered.map(entry => {
         const song = entry.song;
-        const genresText = Array.isArray(song.genre) ? song.genre.join(" · ") : (song.genre || "");
-        const datesHtml = entry.performances.map(performance =>
-          '<div class="list-history-date"><strong>' + escapeHtml(performance.dateLabel) + '</strong><span>' +
-          escapeHtml(performance.listTitle) + '</span><small>' +
-          escapeHtml([...performance.singers].join(", ") || "Sin cantante registrado") + '</small></div>'
-        ).join("");
-        return '<article class="list-history-card"><div class="list-history-card-top"><div><h3>' +
+        const genresText = getBandListHistoryGenres(song).join(" · ");
+        const singerBreakdown = entry.singerCounts.length
+          ? entry.singerCounts.map(item => '<span class="list-history-singer-chip">' +
+              escapeHtml(item.name) + ' <strong>' + item.count + '</strong></span>').join("")
+          : '<span class="list-history-muted">Sin cantante registrado</span>';
+        const datesHtml = entry.performances.map(performance => {
+          const names = [...performance.singers.values()].map(singer => singer.name);
+          return '<div class="list-history-date"><strong>' + escapeHtml(performance.dateLabel) + '</strong><span>' +
+            escapeHtml(performance.listTitle) + '</span><small>' +
+            escapeHtml(names.join(", ") || "Sin cantante registrado") + '</small></div>';
+        }).join("");
+        return '<article class="list-history-card"><div class="list-history-card-top"><div class="list-history-song-main"><h3>' +
           escapeHtml(song.name || "Canción") + '</h3>' +
           (song.artist ? '<p>' + escapeHtml(song.artist) + '</p>' : "") +
           (genresText ? '<small>' + escapeHtml(genresText) + '</small>' : "") +
           '</div><span class="list-history-count">' + entry.count + ' ' + (entry.count === 1 ? 'vez' : 'veces') + '</span></div>' +
-          '<details><summary>Ver fechas y cantantes (' + entry.count + ')</summary><div class="list-history-dates">' + datesHtml + '</div></details></article>';
+          '<div class="list-history-song-singers"><span>Por cantante</span><div>' + singerBreakdown + '</div></div>' +
+          '<details><summary>Ver fechas y cantantes (' + entry.count + ')</summary><div class="list-history-dates">' + datesHtml +
+          '</div></details></article>';
       }).join("") + '</div>'
     : '<div class="empty-state">No hay interpretaciones que coincidan con esos filtros.</div>';
 }
