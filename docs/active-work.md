@@ -104,3 +104,11 @@
 - La vista Historial deriva los recuentos desde Listas, canciones e intérpretes existentes; incluye búsqueda y filtros por cantante/género. No agrega esquema ni modifica Supabase.
 - Se cuenta una interpretación por canción y Lista; repeticiones de la misma canción dentro de un enganchado no suman dos veces. Las posiciones originales permanecen intactas y los intérpretes se agrupan.
 - CI de PR [53053005836](https://github.com/Teliu-p/BandaBase/actions/runs/53053005836) exitoso para el HEAD final de la PR. Verificar el workflow post-merge y Pages para el SHA de main antes de considerar el despliegue completo.
+
+
+## 2026-12-31 — Historial completo en revisión
+
+- Rama `feat/historial-completo-20261231`, desde main `236c1eca4a7f3a33b8e20a240dc1e0cada3ecbf3`.
+- Se amplió Historial con desglose por cantante y canción, resumen de intérpretes, frecuencia, ranking, géneros y actividad por fecha. Se corrigió el uso de colores que provocaba tarjetas blancas en el tema oscuro.
+- Supabase fue consultado en modo lectura: 8 listas Culto 10hs, 86 actuaciones únicas, 58 canciones, 4 cantantes; 86 asignaciones. No se ejecutaron escrituras ni migraciones.
+- Tests específicos añadidos para deduplicar canciones y cantantes dentro de una misma Lista y comprobar el desglose por cantante y los tokens de tema oscuro. Esperar CI de la PR antes de integrar.
