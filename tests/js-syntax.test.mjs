@@ -4174,6 +4174,7 @@ assert.equal(
 );
 historyContext.__testHistory.renderBandListHistory();
 assert.ok(historyElements.listHistorySummary.innerHTML.includes("3</strong><span>interpretaciones únicas"));
+assert.ok(historyElements.listHistorySummary.innerHTML.includes("4</strong><span>posiciones de canciones"));
 assert.ok(historyElements.listHistoryInsights.innerHTML.includes("Santy"));
 assert.ok(historyElements.listHistoryInsights.innerHTML.includes("Evelyn"));
 assert.ok(historyElements.listsHistoryContent.innerHTML.includes("Santy"));
