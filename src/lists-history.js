@@ -48,7 +48,8 @@ function buildBandListHistory() {
           listTitle: list.title || "Lista",
           date: getBandListHistoryDate(list),
           dateLabel: getBandListHistoryDateLabel(list),
-          singers: new Map(),
+          singers: new Set(),
+          singerRecords: new Map(),
           positions: []
         };
         seenInList.set(item.song_id, performance);
@@ -60,8 +61,9 @@ function buildBandListHistory() {
         const name = String(singer.singer_name || "").trim();
         if (!name) return;
         const key = singer.band_person_id || singer.singer_user_id || name.toLocaleLowerCase("es");
-        if (!performance.singers.has(key)) {
-          performance.singers.set(key, { name, personId: singer.band_person_id || null });
+        if (!performance.singerRecords.has(key)) {
+          performance.singerRecords.set(key, { name, personId: singer.band_person_id || null });
+          performance.singers.add(name);
         }
       });
     });
@@ -82,7 +84,7 @@ function buildBandListHistory() {
     );
     const singerCounts = new Map();
     performances.forEach(performance => {
-      performance.singers.forEach(singer => {
+      performance.singerRecords.forEach(singer => {
         const key = singer.personId || singer.name.toLocaleLowerCase("es");
         const current = singerCounts.get(key) || { name: singer.name, count: 0 };
         current.count += 1;
@@ -100,16 +102,18 @@ function buildBandListHistory() {
     b.count - a.count || String(a.song.name || "").localeCompare(String(b.song.name || ""), "es")
   );
 
-  return { history, lists: listSummaries.sort((a, b) =>
+  history.lists = listSummaries.sort((a, b) =>
     (a.date?.getTime() || 0) - (b.date?.getTime() || 0)
-  ) };
+  );
+  return history;
 }
 
 function renderBandListHistory() {
   const container = document.getElementById("listsHistoryContent");
   if (!container) return;
 
-  const { history, lists } = buildBandListHistory();
+  const history = buildBandListHistory();
+  const lists = history.lists || [];
   const search = String(document.getElementById("listHistorySearch")?.value || "").trim().toLocaleLowerCase("es");
   const singerFilter = document.getElementById("listHistorySingerFilter")?.value || "";
   const genreFilter = document.getElementById("listHistoryGenreFilter")?.value || "";
@@ -124,7 +128,7 @@ function renderBandListHistory() {
     frequency.set(entry.count, (frequency.get(entry.count) || 0) + 1);
     const genres = getBandListHistoryGenres(entry.song);
     entry.performances.forEach(performance => {
-      performance.singers.forEach(singer => {
+      performance.singerRecords.forEach(singer => {
         const key = singer.personId || singer.name.toLocaleLowerCase("es");
         const current = singerStats.get(key) || { name: singer.name, performances: 0, songs: new Set(), songCounts: new Map() };
         current.performances += 1;
@@ -168,7 +172,7 @@ function renderBandListHistory() {
   const filtered = history.filter(entry => {
     const song = entry.song;
     const songGenres = getBandListHistoryGenres(song);
-    const songSingers = entry.performances.flatMap(item => [...item.singers.values()].map(singer => singer.name));
+    const songSingers = entry.performances.flatMap(item => [...item.singers]);
     const haystack = [song.name, song.artist, ...songGenres, ...songSingers].join(" ").toLocaleLowerCase("es");
     return (!search || haystack.includes(search)) &&
       (!singerFilter || songSingers.includes(singerFilter)) &&
@@ -261,7 +265,7 @@ function renderBandListHistory() {
               escapeHtml(item.name) + ' <strong>' + item.count + '</strong></span>').join("")
           : '<span class="list-history-muted">Sin cantante registrado</span>';
         const datesHtml = entry.performances.map(performance => {
-          const names = [...performance.singers.values()].map(singer => singer.name);
+          const names = [...performance.singers];
           return '<div class="list-history-date"><strong>' + escapeHtml(performance.dateLabel) + '</strong><span>' +
             escapeHtml(performance.listTitle) + '</span><small>' +
             escapeHtml(names.join(", ") || "Sin cantante registrado") + '</small></div>';
