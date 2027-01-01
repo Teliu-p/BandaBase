@@ -445,3 +445,12 @@ Registrar fecha, síntoma visible, causa raíz confirmada (o marcarla como hipó
 
 - El historial cuenta una sola interpretación por canción y Lista. Si una canción se repite dentro de un enganchado (por ejemplo, apertura y cierre), las dos posiciones se mantienen en la Lista pero se agrupan para estadísticas y fechas.
 - La vista Historial vive dentro de Listas y se deriva de las relaciones existentes `band_lists`, `band_list_items` y `band_list_item_singers`; no duplica datos ni requiere migración.
+
+
+### 2026-12-31 — ampliación del Historial de Listas y corrección visual
+
+- La primera vista era insuficiente: mostraba métricas globales básicas y el total por canción, sin el recuento individual por cantante ni los desgloses estadísticos solicitados.
+- El Historial completo presenta totales globales, actuaciones y canciones distintas por cantante, detalle de canciones por cantante, frecuencia de repetición, canciones más repetidas, distribución por género y actividad por Lista/fecha. Cada tarjeta de canción incluye cuántas veces la cantó cada persona.
+- Las estadísticas se calculan en cliente desde las relaciones existentes. No se agrega esquema ni se escribe en Supabase. El desglose por género puede superponerse porque una canción puede tener varias etiquetas.
+- El tema claro/brillante se debía a reglas nuevas que usaban `--card`, `--surface`, `--border` y `--muted`, tokens ajenos al tema oscuro actual y con fallbacks claros. Se sustituyen por los tokens `--bb-*`.
+- Se conserva el criterio: una actuación por canción y Lista; repetir posiciones en un enganchado no duplica ni el total ni la cuenta del mismo cantante.
