@@ -3,7 +3,7 @@
 **Corte:** 2026-12-31 (Argentina).  
 **Repositorio:** [Teliu-p/BandaBase](https://github.com/Teliu-p/BandaBase)  
 **Rama integrada:** `main`  
-**HEAD de `main` verificado tras PR #176:** `c526e6ef7bd186143a0dd78a992bfc798693c49c` — [commit](https://github.com/Teliu-p/BandaBase/commit/c526e6ef7bd186143a0dd78a992bfc798693c49c). Tests post-merge run [53075256941](https://github.com/Teliu-p/BandaBase/actions/runs/53075256941) en ejecución al actualizar este handoff; Pages pendiente de verificación.  
+**HEAD de `main` verificado tras PR #177:** `b515acbcbf6ef014aec185c4f8b5f9648a3d407e` — [commit](https://github.com/Teliu-p/BandaBase/commit/b515acbcbf6ef014aec185c4f8b5f9648a3d407e). Tests post-merge de la integración funcional [53075256941](https://github.com/Teliu-p/BandaBase/actions/runs/53075256941) exitosos; Pages pendiente de verificación.  
 **Último cambio funcional integrado:** PR [#176](https://github.com/Teliu-p/BandaBase/pull/176), Historial completo de interpretaciones en Listas: estadísticas por cantante/canción, frecuencia, géneros, fechas y corrección del tema oscuro.  
 **Historial de intérpretes:** cada canción de una Lista puede tener uno o varios intérpretes; ahora la identidad estable sale del plantel `band_people`, independiente de las cuentas `band_members`. El nombre se guarda como snapshot; la vinculación opcional con Auth no concede acceso.  
 **Estado del catálogo:** orden jerárquico género → intensidad → color → título integrado y publicado.  
