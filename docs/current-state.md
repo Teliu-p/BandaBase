@@ -459,3 +459,11 @@ La inspección de Supabase encontró la publicación `supabase_realtime` sin tab
 - El historial deriva los datos de las listas actuales y cuenta una sola interpretación por canción y Lista. Repeticiones dentro de un enganchado se agrupan sin alterar las posiciones originales.
 - La prueba de regresión cubre deduplicación por Lista y conservación de actuaciones cuya canción ya no aparece en el catálogo activo. La suite completa de PR pasó en [run 53053005836](https://github.com/Teliu-p/BandaBase/actions/runs/53053005836).
 - El workflow post-merge de main y el deploy de Pages para el SHA integrado están pendientes de verificación en esta fotografía.
+
+## 2026-12-31 — Historial completo de interpretaciones (PR en preparación)
+
+- Rama `feat/historial-completo-20261231`, basada en main `236c1eca4a7f3a33b8e20a240dc1e0cada3ecbf3`.
+- Se amplía el resumen con estadísticas por cantante (interpretaciones, canciones distintas y detalle canción × cantante), frecuencia de repetición, ranking de canciones repetidas, géneros y actividad por fecha/Lista. Las tarjetas por canción muestran el total y el recuento por cantante.
+- Se corrigen los fondos blancos del historial: tarjetas, filtros, métricas y detalles usan los tokens de superficie y texto del tema oscuro `--bb-*`.
+- No se cambia Supabase ni el criterio de recuento: una actuación por canción y Lista, con el mismo cantante deduplicado dentro de esa actuación.
+- La lectura de solo consulta en producción del 2026-12-31 encontró 8 Listas `Culto 10hs`, 86 actuaciones únicas, 58 canciones, 4 cantantes y 86 asignaciones de cantante. Frecuencia: 36 canciones una vez, 17 dos veces, 4 tres veces y 1 cuatro veces. CI y Pages pendientes para esta rama.
