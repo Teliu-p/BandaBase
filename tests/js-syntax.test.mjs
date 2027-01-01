@@ -4168,7 +4168,7 @@ assert.equal(
   "Una canción repetida dos veces dentro de una misma Lista debe contar una sola actuación en esa fecha."
 );
 assert.equal(
-  historyResult.history.find(entry => entry.song.id === "song-a").singerCounts[0].count,
+  historyResult.find(entry => entry.song.id === "song-a").singerCounts[0].count,
   1,
   "El mismo cantante repetido en dos posiciones de un enganchado debe contar una sola vez en esa fecha."
 );
