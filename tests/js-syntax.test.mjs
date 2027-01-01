@@ -4107,3 +4107,87 @@ const listHistoryMarkup = readFileSync(indexPath, "utf8");
 assert.match(listHistoryMarkup, /id="showListHistoryTabBtn"/);
 assert.match(listHistoryMarkup, /id="listsHistoryContent"/);
 assert.match(listHistoryMarkup, /src\/lists-history\.js/);
+
+
+const listsHistorySource = readFileSync(
+  join(srcDir, "lists-history.js"),
+  "utf8"
+);
+const historyElements = {
+  listsHistoryContent: { innerHTML: "" },
+  listHistorySummary: { innerHTML: "" },
+  listHistoryInsights: { innerHTML: "" },
+  listHistoryResultCount: { textContent: "" },
+  listHistorySearch: { value: "" },
+  listHistorySingerFilter: { value: "", innerHTML: "" },
+  listHistoryGenreFilter: { value: "", innerHTML: "" }
+};
+const historyLists = [
+  { id: "list-1", title: "Culto 10hs - 01/11/2026", created_at: "2026-11-01T12:00:00Z" },
+  { id: "list-2", title: "Culto 10hs - 08/11/2026", created_at: "2026-11-08T12:00:00Z" }
+];
+const historyItems = {
+  "list-1": [
+    { id: "item-1", item_type: "song", song_id: "song-a", title: "Canción A", position: 0 },
+    { id: "item-2", item_type: "song", song_id: "song-a", title: "Canción A", position: 5 },
+    { id: "item-3", item_type: "song", song_id: "song-b", title: "Canción B", position: 1 }
+  ],
+  "list-2": [
+    { id: "item-4", item_type: "song", song_id: "song-a", title: "Canción A", position: 0 }
+  ]
+};
+const historySingers = {
+  "item-1": [{ band_person_id: "person-santy", singer_name: "Santy" }],
+  "item-2": [{ band_person_id: "person-santy", singer_name: "Santy" }],
+  "item-3": [{ band_person_id: "person-evelyn", singer_name: "Evelyn" }],
+  "item-4": [{ band_person_id: "person-evelyn", singer_name: "Evelyn" }]
+};
+const historyContext = {
+  allSongs: [
+    { id: "song-a", name: "Canción A", artist: "Artista A", genre: ["Pop Rock"] },
+    { id: "song-b", name: "Canción B", artist: "Artista B", genre: ["Worship"] }
+  ],
+  currentBandLists: historyLists,
+  getBandListItems: listId => historyItems[listId] || [],
+  getBandListItemSingers: itemId => historySingers[itemId] || [],
+  document: { getElementById: id => historyElements[id] || null, addEventListener() {} },
+  escapeHtml: value => String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character])
+};
+vm.runInNewContext(
+  listsHistorySource + "\nglobalThis.__testHistory = { buildBandListHistory, renderBandListHistory };",
+  historyContext,
+  { filename: "src/lists-history.js#tests" }
+);
+const historyResult = historyContext.__testHistory.buildBandListHistory();
+assert.equal(historyResult.length, 2, "El historial debe distinguir las canciones por ID.");
+assert.equal(
+  historyResult.find(entry => entry.song.id === "song-a").count,
+  2,
+  "Una canción repetida dos veces dentro de una misma Lista debe contar una sola actuación en esa fecha."
+);
+assert.equal(
+  historyResult.find(entry => entry.song.id === "song-a").singerCounts[0].count,
+  1,
+  "El mismo cantante repetido en dos posiciones de un enganchado debe contar una sola vez en esa fecha."
+);
+historyContext.__testHistory.renderBandListHistory();
+assert.ok(historyElements.listHistorySummary.innerHTML.includes("3</strong><span>interpretaciones únicas"));
+assert.ok(historyElements.listHistorySummary.innerHTML.includes("4</strong><span>posiciones de canciones"));
+assert.ok(historyElements.listHistoryInsights.innerHTML.includes("Santy"));
+assert.ok(historyElements.listHistoryInsights.innerHTML.includes("Evelyn"));
+assert.ok(historyElements.listsHistoryContent.innerHTML.includes("Santy"));
+assert.ok(historyElements.listsHistoryContent.innerHTML.includes("Evelyn"));
+assert.ok(
+  historyElements.listsHistoryContent.innerHTML.includes("Canción A") &&
+    historyElements.listsHistoryContent.innerHTML.includes("Santy") &&
+    historyElements.listsHistoryContent.innerHTML.includes("Evelyn"),
+  "La tarjeta de canción debe desglosar cuántas veces la cantó cada persona."
+);
+const historyCss = readFileSync(join(srcDir, "styles.css"), "utf8");
+assert.ok(
+  historyCss.includes("#listsHistory") &&
+    historyCss.includes("background: var(--bb-surface) !important"),
+  "El historial debe respetar las superficies oscuras del tema BandaBase y no caer en fondos blancos."
+);

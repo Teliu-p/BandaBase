@@ -2051,8 +2051,22 @@ layout: null
 
 
       <div id="listsHistory" class="hidden">
-        <div class="form-card">
+        <div class="form-card list-history-overview">
+          <div class="list-history-intro">
+            <h3>Resumen de interpretaciones</h3>
+            <p>El historial reúne las canciones de las Listas y quién las cantó en cada fecha. Cada canción cuenta una vez por Lista, incluso si se repite dentro de un enganchado.</p>
+          </div>
           <div id="listHistorySummary" class="list-history-summary"></div>
+          <div id="listHistoryInsights" class="list-history-insights"></div>
+        </div>
+        <div class="form-card list-history-song-browser">
+          <div class="list-history-browser-heading">
+            <div>
+              <h3>Historial por canción</h3>
+              <p>Frecuencia total y desglose de cuántas veces la cantó cada persona.</p>
+            </div>
+            <span id="listHistoryResultCount" class="list-history-result-count"></span>
+          </div>
           <div class="list-history-filters">
             <label class="form-group">
               <span>Buscar canción</span>
@@ -2067,8 +2081,8 @@ layout: null
               <select id="listHistoryGenreFilter"><option value="">Todos los géneros</option></select>
             </label>
           </div>
+          <div id="listsHistoryContent" class="list-history-results"></div>
         </div>
-        <div id="listsHistoryContent" class="list-history-results"></div>
       </div>
 
 

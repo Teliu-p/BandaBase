@@ -49,8 +49,13 @@ BandaBase organiza el trabajo musical de una banda de iglesia: catálogo, prepar
 
 ### Historial de interpretaciones dentro de Listas
 
-- La sección Listas incluye una vista Historial derivada de las Listas vigentes: por canción muestra cantidad de interpretaciones, fechas/listas y cantantes de cada fecha, con búsqueda y filtros por cantante y género.
-- Una misma canción repetida dentro de una misma Lista (por ejemplo, al principio y al final de un enganchado) cuenta como una sola interpretación para esa fecha. Se conservan ambas posiciones originales en la Lista.
+- La sección Listas incluye una vista Historial derivada de las Listas vigentes. Presenta resumen global y estadísticas por cantante, género, frecuencia de repetición y fecha, además del detalle por canción.
+- Para cada cantante muestra interpretaciones totales, canciones distintas y el detalle de cuántas veces cantó cada canción. Para cada canción muestra el total de fechas y el desglose por cantante.
+- El resumen incluye interpretaciones únicas, canciones distintas, listas/fechas y cantantes registrados; distribución de frecuencia (1, 2, 3 o más veces) y cantidad de canciones interpretadas en cada Lista.
+- El desglose por género cuenta etiquetas; una canción con varios géneros aparece en cada etiqueta y la UI aclara que los subtotales pueden superponerse.
+- La búsqueda y filtros por cantante/género afectan al catálogo detallado, sin alterar las estadísticas generales.
+- Una misma canción repetida dentro de una Lista (por ejemplo, al principio y al final de un enganchado) cuenta como una sola interpretación para esa fecha. Se conservan ambas posiciones originales y el mismo cantante asignado a ambas no suma dos veces.
+- El diseño respeta el tema oscuro de BandaBase: superficies grafito, texto claro y bordes neutros; no usa fondos blancos o grises brillantes.
 
 ## 5. Propuestas y votaciones
 
