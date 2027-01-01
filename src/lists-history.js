@@ -123,6 +123,7 @@ function renderBandListHistory() {
   const frequency = new Map();
   const timeline = lists.map(list => ({ ...list }));
   const totalPerformances = history.reduce((sum, entry) => sum + entry.count, 0);
+  const totalSongPositions = lists.reduce((sum, list) => sum + list.rawSongItems, 0);
 
   history.forEach(entry => {
     frequency.set(entry.count, (frequency.get(entry.count) || 0) + 1);
@@ -186,7 +187,8 @@ function renderBandListHistory() {
       '<div class="list-history-stat"><strong>' + totalPerformances + '</strong><span>interpretaciones únicas</span></div>' +
       '<div class="list-history-stat"><strong>' + history.length + '</strong><span>canciones distintas</span></div>' +
       '<div class="list-history-stat"><strong>' + lists.length + '</strong><span>listas / fechas</span></div>' +
-      '<div class="list-history-stat"><strong>' + singers.length + '</strong><span>cantantes registrados</span></div>';
+      '<div class="list-history-stat"><strong>' + singers.length + '</strong><span>cantantes registrados</span></div>' +
+      '<div class="list-history-stat"><strong>' + totalSongPositions + '</strong><span>posiciones de canciones</span></div>';
   }
 
   const insights = document.getElementById("listHistoryInsights");
