@@ -1,10 +1,10 @@
 # BandaBase — handoff operativo vigente
 
-**Corte:** 2026-12-30 (Argentina).  
+**Corte:** 2026-12-31 (Argentina).  
 **Repositorio:** [Teliu-p/BandaBase](https://github.com/Teliu-p/BandaBase)  
 **Rama integrada:** `main`  
-**HEAD de `main` verificado tras PR #172:** `adcbc430e0e3b7e593151b2faab6e0a342986e3b` — [commit](https://github.com/Teliu-p/BandaBase/commit/adcbc430e0e3b7e593151b2faab6e0a342986e3b). Tests post-merge [52831025521](https://github.com/Teliu-p/BandaBase/actions/runs/52831025521) y Pages [52831023732](https://github.com/Teliu-p/BandaBase/actions/runs/52831023732) exitosos.  
-**Último cambio funcional integrado:** PR [#172](https://github.com/Teliu-p/BandaBase/pull/172), plantel musical independiente de cuentas e intérpretes por canción/fecha. Tests post-merge [52831025521](https://github.com/Teliu-p/BandaBase/actions/runs/52831025521) y Pages [52831023732](https://github.com/Teliu-p/BandaBase/actions/runs/52831023732) exitosos para `adcbc430e0e3b7e593151b2faab6e0a342986e3b`.  
+**HEAD de `main` verificado tras PR #176:** `c526e6ef7bd186143a0dd78a992bfc798693c49c` — [commit](https://github.com/Teliu-p/BandaBase/commit/c526e6ef7bd186143a0dd78a992bfc798693c49c). Tests post-merge run [53075256941](https://github.com/Teliu-p/BandaBase/actions/runs/53075256941) en ejecución al actualizar este handoff; Pages pendiente de verificación.  
+**Último cambio funcional integrado:** PR [#176](https://github.com/Teliu-p/BandaBase/pull/176), Historial completo de interpretaciones en Listas: estadísticas por cantante/canción, frecuencia, géneros, fechas y corrección del tema oscuro.  
 **Historial de intérpretes:** cada canción de una Lista puede tener uno o varios intérpretes; ahora la identidad estable sale del plantel `band_people`, independiente de las cuentas `band_members`. El nombre se guarda como snapshot; la vinculación opcional con Auth no concede acceso.  
 **Estado del catálogo:** orden jerárquico género → intensidad → color → título integrado y publicado.  
 **Aplicación:** https://teliu-p.github.io/BandaBase/  
@@ -106,7 +106,7 @@
 - CI de PR [53053005836](https://github.com/Teliu-p/BandaBase/actions/runs/53053005836) exitoso para el HEAD final de la PR. Verificar el workflow post-merge y Pages para el SHA de main antes de considerar el despliegue completo.
 
 
-## 2026-12-31 — Historial completo en revisión (PR #176)
+## 2026-12-31 — Historial completo integrado (PR #176)
 
 - Rama `feat/historial-completo-20261231`, desde main `236c1eca4a7f3a33b8e20a240dc1e0cada3ecbf3`; PR [#176](https://github.com/Teliu-p/BandaBase/pull/176).
 - Se amplió Historial con desglose por cantante y canción, resumen de intérpretes, frecuencia, ranking, géneros y actividad por fecha. Se corrigió el uso de colores que provocaba tarjetas blancas en el tema oscuro. El resumen distingue 87 posiciones originales de 86 actuaciones únicas.

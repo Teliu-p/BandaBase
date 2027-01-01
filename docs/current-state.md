@@ -460,11 +460,11 @@ La inspección de Supabase encontró la publicación `supabase_realtime` sin tab
 - La prueba de regresión cubre deduplicación por Lista y conservación de actuaciones cuya canción ya no aparece en el catálogo activo. La suite completa de PR pasó en [run 53053005836](https://github.com/Teliu-p/BandaBase/actions/runs/53053005836).
 - El workflow post-merge de main y el deploy de Pages para el SHA integrado están pendientes de verificación en esta fotografía.
 
-## 2026-12-31 — Historial completo de interpretaciones (PR en preparación)
+## 2026-12-31 — Historial completo de interpretaciones (PR #176 integrada)
 
-- Rama `feat/historial-completo-20261231`, basada en main `236c1eca4a7f3a33b8e20a240dc1e0cada3ecbf3`.
+- PR [#176](https://github.com/Teliu-p/BandaBase/pull/176), integrada en main como `c526e6ef7bd186143a0dd78a992bfc798693c49c`.
 - Se amplía el resumen con estadísticas por cantante (interpretaciones, canciones distintas y detalle canción × cantante), frecuencia de repetición, ranking de canciones repetidas, géneros y actividad por fecha/Lista. Las tarjetas por canción muestran el total y el recuento por cantante.
 - Se corrigen los fondos blancos del historial: tarjetas, filtros, métricas y detalles usan los tokens de superficie y texto del tema oscuro `--bb-*`.
 - No se cambia Supabase ni el criterio de recuento: una actuación por canción y Lista, con el mismo cantante deduplicado dentro de esa actuación.
-- La lectura de solo consulta en producción del 2026-12-31 encontró 8 Listas `Culto 10hs`, 87 posiciones originales, 86 actuaciones únicas, 58 canciones, 4 cantantes y 86 asignaciones de cantante. Frecuencia: 36 canciones una vez, 17 dos veces, 4 tres veces y 1 cuatro veces. CI y Pages pendientes para esta rama.
+- La lectura de solo consulta en producción del 2026-12-31 encontró 8 Listas `Culto 10hs`, 87 posiciones originales, 86 actuaciones únicas, 58 canciones, 4 cantantes y 86 asignaciones de cantante. Frecuencia: 36 canciones una vez, 17 dos veces, 4 tres veces y 1 cuatro veces. CI de la PR [53075146554](https://github.com/Teliu-p/BandaBase/actions/runs/53075146554) pasó con los cuatro jobs exitosos; el smoke test de navegador reportó 29 pruebas pasadas. Tests post-merge de main [53075256941](https://github.com/Teliu-p/BandaBase/actions/runs/53075256941) y Pages aún pendientes de completar/verificar.
 - Desglose verificado: Santy 43 actuaciones / 27 canciones; Evelyn 25 / 17; Palomito 16 / 16; Noe 2 / 2. Géneros (etiquetas superpuestas): Pop Rock 42, Gospel/Soul/Funk 16, Worship 15, Funk 6, Baladas 5, Ska 3, RyB 3, Himnos 3, Soft Rock 2 y Coritos menores 2. Fechas: 08/11 13, 15/11 10, 22/11 11, 29/11 11, 06/12 9, 13/12 11, 20/12 11 y 27/12 10 actuaciones. Canciones más repetidas: Levántate Señor (4); Al que es Digno, Digno de Alabar, Medley Yo quiero ver y Venció (3 cada una). Las 87 posiciones originales contienen una repetición dentro del enganchado; el total deduplicado sigue siendo 86.
