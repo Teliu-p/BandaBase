@@ -4107,3 +4107,84 @@ const listHistoryMarkup = readFileSync(indexPath, "utf8");
 assert.match(listHistoryMarkup, /id="showListHistoryTabBtn"/);
 assert.match(listHistoryMarkup, /id="listsHistoryContent"/);
 assert.match(listHistoryMarkup, /src\/lists-history\.js/);
+
+
+const listsHistorySource = readFileSync(
+  join(srcDir, "lists-history.js"),
+  "utf8"
+);
+const historyElements = {
+  listsHistoryContent: { innerHTML: "" },
+  listHistorySummary: { innerHTML: "" },
+  listHistoryInsights: { innerHTML: "" },
+  listHistoryResultCount: { textContent: "" },
+  listHistorySearch: { value: "" },
+  listHistorySingerFilter: { value: "", innerHTML: "" },
+  listHistoryGenreFilter: { value: "", innerHTML: "" }
+};
+const historyLists = [
+  { id: "list-1", title: "Culto 10hs - 01/11/2026", created_at: "2026-11-01T12:00:00Z" },
+  { id: "list-2", title: "Culto 10hs - 08/11/2026", created_at: "2026-11-08T12:00:00Z" }
+];
+const historyItems = {
+  "list-1": [
+    { id: "item-1", item_type: "song", song_id: "song-a", title: "Canción A", position: 0 },
+    { id: "item-2", item_type: "song", song_id: "song-a", title: "Canción A", position: 5 },
+    { id: "item-3", item_type: "song", song_id: "song-b", title: "Canción B", position: 1 }
+  ],
+  "list-2": [
+    { id: "item-4", item_type: "song", song_id: "song-a", title: "Canción A", position: 0 }
+  ]
+};
+const historySingers = {
+  "item-1": [{ band_person_id: "person-santy", singer_name: "Santy" }],
+  "item-2": [{ band_person_id: "person-santy", singer_name: "Santy" }],
+  "item-3": [{ band_person_id: "person-evelyn", singer_name: "Evelyn" }],
+  "item-4": [{ band_person_id: "person-evelyn", singer_name: "Evelyn" }]
+};
+const historyContext = {
+  allSongs: [
+    { id: "song-a", name: "Canción A", artist: "Artista A", genre: ["Pop Rock"] },
+    { id: "song-b", name: "Canción B", artist: "Artista B", genre: ["Worship"] }
+  ],
+  currentBandLists: historyLists,
+  getBandListItems: listId => historyItems[listId] || [],
+  getBandListItemSingers: itemId => historySingers[itemId] || [],
+  document: { getElementById: id => historyElements[id] || null },
+  escapeHtml: value => String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character])
+};
+vm.runInNewContext(
+  listsHistorySource + "\\nglobalThis.__testHistory = { buildBandListHistory, renderBandListHistory };",
+  historyContext,
+  { filename: "src/lists-history.js#tests" }
+);
+const historyResult = historyContext.__testHistory.buildBandListHistory();
+assert.equal(historyResult.history.length, 2, "El historial debe distinguir las canciones por ID.");
+assert.equal(
+  historyResult.history.find(entry => entry.song.id === "song-a").count,
+  2,
+  "Una canción repetida dos veces dentro de una misma Lista debe contar una sola actuación en esa fecha."
+);
+assert.equal(
+  historyResult.history.find(entry => entry.song.id === "song-a").singerCounts[0].count,
+  1,
+  "El mismo cantante repetido en dos posiciones de un enganchado debe contar una sola vez en esa fecha."
+);
+historyContext.__testHistory.renderBandListHistory();
+assert.match(historyElements.listHistorySummary.innerHTML, /2<\\/strong><span>interpretaciones únicas/);
+assert.match(historyElements.listHistoryInsights.innerHTML, /Santy/);
+assert.match(historyElements.listHistoryInsights.innerHTML, /Evelyn/);
+assert.match(historyElements.listsHistoryContent.innerHTML, /Santy/);
+assert.match(historyElements.listsHistoryContent.innerHTML, /Evelyn/);
+assert.match(
+  historyElements.listsHistoryContent.innerHTML,
+  /Canción A[\\s\\S]*Santy[\\s\\S]*1[\\s\\S]*Evelyn[\\s\\S]*1/,
+  "La tarjeta de canción debe desglosar cuántas veces la cantó cada persona."
+);
+assert.match(
+  readFileSync(join(srcDir, "styles.css"), "utf8"),
+  /#listsHistory[\\s\\S]*background: var\\(--bb-surface\\) !important/,
+  "El historial debe respetar las superficies oscuras del tema BandaBase y no caer en fondos blancos."
+);
